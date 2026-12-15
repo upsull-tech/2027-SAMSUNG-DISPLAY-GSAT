@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>GSAT 5급 실전 연습 퀴즈</title>
+  <style>
+    /* =========================================
+       1. 기본 리셋 및 디자인 토큰 (순수 CSS)
+       ========================================= */
+    :root {
+      --bg-color: #F2F5FA;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-sub: #4B5563;
+      --text-muted: #6B7280;
+      --border-color: #E2E8F0;
+
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --primary-light: #EFF6FF;
+      --primary-border: #BFDBFE;
+
+      --correct: #16A34A;
+      --correct-bg: #F0FDF4;
+      --correct-border: #86EFAC;
+
+      --wrong: #DC2626;
+      --wrong-bg: #FEF2F2;
+      --wrong-border: #FCA5A5;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --shadow-btn: 0 4px 12px rgba(29, 78, 216, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-x: hidden;
+    }
+
+    /* 모바일 퍼스트 컨테이너 */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 공통 카드 */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px 20px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    /* 공통 큰 버튼 */
+    .btn-primary {
+      width: 100%;
+      min-height: 58px;
+      padding: 16px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background-color 0.18s ease, transform 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    /* =========================================
+       2. 시작 화면 스타일
+       ========================================= */
+    #start-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 12px 0;
+    }
+
+    .start-card {
+      text-align: center;
+      padding: 36px 22px 30px;
+    }
+
+    .start-badge {
+      display: inline-block;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      margin-bottom: 18px;
+    }
+
+    .start-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .start-source {
+      font-size: 16px;
+      color: var(--text-sub);
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+
+    .feature-list {
+      list-style: none;
+      text-align: left;
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 18px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       3. 문제 풀이 화면 스타일
+       ========================================= */
+    #quiz-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 상단 진행바 및 메타 영역 */
+    .quiz-header {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border-color);
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .category-badge {
+      display: inline-block;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+
+    .progress-text {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* 문제 카드 */
+    .question-source-tag {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    /* 강조 수식 박스 (1번 문항) */
+    .formula-box {
+      background-color: #F8FAFC;
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    /* 조건 박스 (4, 5번 문항) */
+    .condition-box {
+      background-color: #F8FAFC;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 16px;
+      margin-bottom: 8px;
+    }
+
+    .condition-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .condition-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .condition-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 17px;
+      color: var(--text-main);
+      line-height: 1.48;
+    }
+
+    .condition-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* 자료 표 (3번 문항) */
+    .table-wrapper {
+      margin-bottom: 8px;
+    }
+
+    .table-caption {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #FFFFFF;
+    }
+
+    .data-table {
+      width: 100%;
+      min-width: 390px;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      text-align: center;
+    }
+
+    .data-table th {
+      background-color: #EFF6FF;
+      color: #1E3A8A;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-bottom: 1.5px solid var(--primary-border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 11px 6px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table td:first-child {
+      font-weight: 700;
+      background-color: #F8FAFC;
+    }
+
+    .table-note {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      margin-top: 8px;
+      line-height: 1.45;
+      background-color: #F8FAFC;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .scroll-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* 4지선다 보기 버튼 */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 62px;
+      padding: 14px 16px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      font-size: 17.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.4;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: #F1F5F9;
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    /* 정답 / 오답 상태 스타일 */
+    .option-btn.is-correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct);
+      color: #14532D;
+    }
+
+    .option-btn.is-correct .option-num {
+      background-color: var(--correct);
+      color: #FFFFFF;
+    }
+
+    .option-btn.is-wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: #7F1D1D;
+    }
+
+    .option-btn.is-wrong .option-num {
+      background-color: var(--wrong);
+      color: #FFFFFF;
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.55;
+    }
+
+    /* 해설 영역 (부드러운 등장 애니메이션) */
+    .feedback-area {
+      animation: slideFadeIn 0.28s ease-out forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-banner.correct {
+      background-color: var(--correct-bg);
+      color: var(--correct);
+      border: 1.5px solid var(--correct-border);
+    }
+
+    .result-banner.wrong {
+      background-color: var(--wrong-bg);
+      color: var(--wrong);
+      border: 1.5px solid var(--wrong-border);
+    }
+
+    .explanation-card {
+      background-color: #FFFFFF;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      padding: 18px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .explanation-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .explanation-body {
+      font-size: 16px;
+      color: var(--text-main);
+      line-height: 1.68;
+      white-space: pre-line;
+    }
+
+    /* =========================================
+       4. 최종 결과 화면 스타일
+       ========================================= */
+    #result-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .score-card {
+      text-align: center;
+      padding: 32px 20px 26px;
+    }
+
+    .score-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .score-value {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .score-count {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 18px;
+    }
+
+    .cheer-box {
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1E3A8A;
+      line-height: 1.5;
+    }
+
+    /* 문항별 정오표 아코디언 */
+    .review-section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .review-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .review-header {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .review-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ox-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ox-badge.o {
+      background-color: var(--correct-bg);
+      color: var(--correct);
+      border: 1.5px solid var(--correct-border);
+    }
+
+    .ox-badge.x {
+      background-color: var(--wrong-bg);
+      color: var(--wrong);
+      border: 1.5px solid var(--wrong-border);
+    }
+
+    .review-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .review-qnum {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .review-cat {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .review-chevron {
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .review-item.open .review-chevron {
+      transform: rotate(180deg);
+    }
+
+    .review-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border-color);
+      background-color: #F8FAFC;
+    }
+
+    .review-item.open .review-body {
+      display: block;
+    }
+
+    .review-question {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      padding-top: 14px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .review-answers {
+      font-size: 14.5px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ans-correct {
+      color: var(--correct);
+      font-weight: 700;
+    }
+
+    .ans-user-wrong {
+      color: var(--wrong);
+      font-weight: 700;
+    }
+
+    .review-exp {
+      font-size: 15px;
+      color: var(--text-sub);
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      line-height: 1.62;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <!-- ==================== 1. 시작 화면 ==================== -->
+    <section id="start-screen" aria-label="퀴즈 시작 화면">
+      <div class="card start-card">
+        <span class="start-badge">고3 모바일 필기 대비</span>
+        <h1 class="start-title">GSAT 5급<br />실전 연습 퀴즈</h1>
+        <p class="start-source">2023 GSAT 제1회 최종모의고사 엄선 5문항</p>
+
+        <ul class="feature-list">
+          <li class="feature-item">
+            <span class="feature-icon">5</span>
+            <span>수리 · 추리 핵심 4지선다 5문제</span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon">✓</span>
+            <span>선택 즉시 정답 확인 및 친절한 해설</span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon">📱</span>
+            <span>휴대폰에서 읽기 편한 큰 글씨 &amp; 버튼</span>
+          </li>
+        </ul>
+
+        <button type="button" id="btn-start" class="btn-primary">
+          시작하기 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 문제 풀이 화면 ==================== -->
+    <section id="quiz-screen" class="hidden" aria-label="문제 풀이 화면">
+      <!-- 상단 진행 표시줄 -->
+      <header class="quiz-header">
+        <div class="quiz-meta">
+          <span id="category-badge" class="category-badge">영역</span>
+          <span id="progress-text" class="progress-text">1 / 5</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </header>
+
+      <!-- 문제 카드 -->
+      <article class="card">
+        <div id="question-source" class="question-source-tag"></div>
+        <h2 id="question-text" class="question-text"></h2>
+        <!-- 수식 / 조건 / 표가 동적으로 삽입되는 컨테이너 -->
+        <div id="question-extra"></div>
+      </article>
+
+      <!-- 4지선다 보기 영역 -->
+      <div id="options-list" class="options-list" role="group" aria-label="선택지"></div>
+
+      <!-- 정답 배너 + 해설 + 다음 버튼 -->
+      <div id="feedback-area" class="feedback-area hidden">
+        <div id="result-banner" class="result-banner"></div>
+        <div class="explanation-card">
+          <div class="explanation-title">📖 단계별 해설</div>
+          <div id="explanation-body" class="explanation-body"></div>
+        </div>
+        <button type="button" id="btn-next" class="btn-primary">다음 문제 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 최종 결과 화면 ==================== -->
+    <section id="result-screen" class="hidden" aria-label="최종 결과 화면">
+      <div class="card score-card">
+        <div class="score-label">최종 점수</div>
+        <div id="final-score" class="score-value">0점</div>
+        <div id="final-count" class="score-count">5문제 중 0문제 정답</div>
+        <div id="cheer-message" class="cheer-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="review-section-title">
+          <span>문항별 정오표 &amp; 복습</span>
+          <span class="review-sub">눌러서 해설 보기</span>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </div>
+
+      <button type="button" id="btn-restart" class="btn-primary">
+        처음부터 다시 풀기 ↻
+      </button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+         1. 퀴즈 데이터 (2023 GSAT 제1회 최종모의고사 엄선 5문항)
+         ========================================= */
+      const QUIZ_DATA = [
+        {
+          id: 1,
+          category: "수리능력검사 · 기초연산",
+          source: "모의고사 1회 수리 03번",
+          question: "다음 식을 계산한 값을 구하시오.",
+          type: "formula",
+          formula: "454 + 65 × 6 + 47",
+          options: ["901", "891", "881", "871"],
+          answerIndex: 1,
+          explanation:
+            "사칙연산 순서에 따라 곱셈을 먼저 계산합니다.\n" +
+            "1) 65 × 6 = 390\n" +
+            "2) 454 + 390 = 844\n" +
+            "3) 844 + 47 = 891\n" +
+            "💡 GSAT 팁: 일의 자리만 먼저 확인하면 4 + 0 + 7 = 11(끝자리 1)이지만 보기가 모두 1로 끝나므로, 454 + 47 = 501을 먼저 더한 뒤 390을 더하면 891로 훨씬 빠르게 암산할 수 있어요!"
+        },
+        {
+          id: 2,
+          category: "수리능력검사 · 응용수리",
+          source: "모의고사 1회 수리 27번",
+          question:
+            "S사는 작년에 A제품과 B제품을 합쳐 총 1,000개를 생산하였다. 올해는 작년 대비 A제품의 생산량을 2%, B제품의 생산량을 3% 증가시켜 총 1,024개를 생산한다고 할 때, 올해 생산하는 B제품의 수량은?",
+          type: "text",
+          options: ["400개", "408개", "412개", "450개"],
+          answerIndex: 2,
+          explanation:
+            "작년 A제품 생산량을 x, B제품 생산량을 y라 하면:\n" +
+            "1) 작년 총합: x + y = 1,000\n" +
+            "2) 올해 증가량: 0.02x + 0.03y = 24 → 양변에 100을 곱하면 2x + 3y = 2,400\n" +
+            "3) (2x + 3y) - 2(x + y) = 2,400 - 2,000 → 작년 B제품(y) = 400개\n" +
+            "4) ⚠️ 함정 주의! 문제에서 묻는 것은 '올해' B제품 수량이므로 400 × 1.03 = 412개입니다."
+        },
+        {
+          id: 3,
+          category: "수리능력검사 · 자료해석",
+          source: "모의고사 1회 수리 38번",
+          question:
+            "다음은 제30회 공인중개사 시험 응시자와 합격자를 나타낸 자료이다. 다음 자료에 따를 때, 제1차 시험 대비 제2차 시험 합격률의 증가율은 얼마인가?",
+          type: "table",
+          tableTitle: "<제30회 공인중개사 시험 현황>",
+          tableHeaders: ["구분", "접수자(명)", "응시자(명)", "합격자(명)", "응시율(%)"],
+          tableRows: [
+            ["제1차 시험", "250,000", "155,000", "32,550", "62"],
+            ["제2차 시험", "120,000", "75,000", "17,325", "62.5"]
+          ],
+          tableNote:
+            "※ 응시율은 접수자 중 응시자의 비율을 의미하고, 합격률은 응시자 중 합격자의 비율을 의미한다.",
+          options: ["1%", "2%", "5%", "10%"],
+          answerIndex: 3,
+          explanation:
+            "합격률 = (합격자 ÷ 응시자) × 100입니다.\n" +
+            "1) 제1차 시험 합격률: 32,550 ÷ 155,000 = 0.21 → 21%\n" +
+            "2) 제2차 시험 합격률: 17,325 ÷ 75,000 = 0.231 → 23.1%\n" +
+            "3) 1차 대비 2차 합격률 증가율: (23.1 - 21) ÷ 21 × 100 = 2.1 ÷ 21 × 100 = 10%\n" +
+            "💡 23.1% - 21% = 2.1%p(퍼센트포인트)와 '증가율(10%)'을 헷갈리지 않는 것이 핵심입니다!"
+        },
+        {
+          id: 4,
+          category: "추리능력검사 · 명제추리",
+          source: "모의고사 1회 추리 37번",
+          question: "다음 명제가 모두 참일 때, 반드시 참인 명제를 고르시오.",
+          type: "conditions",
+          conditions: [
+            "민정이는 일주일에 세 번 아르바이트를 한다.",
+            "민정이는 월요일과 일요일에는 아르바이트를 하지 않는다.",
+            "이틀 연속 아르바이트를 하는 날은 없다."
+          ],
+          options: [
+            "화요일은 민정이가 아르바이트를 하는 날이다.",
+            "수요일은 민정이가 아르바이트를 하는 날이다.",
+            "목요일은 민정이가 아르바이트를 하지 않는 날이다.",
+            "토요일은 민정이가 아르바이트를 하지 않는 날이다."
+          ],
+          answerIndex: 0,
+          explanation:
+            "월요일과 일요일을 제외하면 아르바이트가 가능한 요일은 화·수·목·금·토 총 5일입니다.\n" +
+            "이 5일 중에서 이틀 연속하지 않고 3일을 고르는 경우는 딱 한 가지뿐입니다.\n" +
+            "👉 [화, 목, 토] (수·금 휴무)\n" +
+            "따라서 화요일·목요일·토요일에 아르바이트를 하므로, 반드시 참인 것은 ①번입니다."
+        },
+        {
+          id: 5,
+          category: "추리능력검사 · 명제추리",
+          source: "모의고사 1회 추리 35번",
+          question: "다음 명제가 모두 참일 때, 반드시 참인 명제를 고르시오.",
+          type: "conditions",
+          conditions: [
+            "액션영화를 보면 팝콘을 먹는다.",
+            "커피를 마시지 않으면 콜라를 마시지 않는다.",
+            "콜라를 마시지 않으면 액션영화를 본다.",
+            "팝콘을 먹으면 나쵸를 먹지 않는다.",
+            "애니메이션을 보면 커피를 마시지 않는다."
+          ],
+          options: [
+            "커피를 마시면 액션영화를 본다.",
+            "액션영화를 보면 애니메이션을 본다.",
+            "나쵸를 먹으면 액션영화를 본다.",
+            "애니메이션을 보면 팝콘을 먹는다."
+          ],
+          answerIndex: 3,
+          explanation:
+            "주어진 조건을 화살표(→)로 하나로 연결해 봅시다.\n" +
+            "애니메이션 → 커피 X → 콜라 X → 액션영화 → 팝콘 → 나쵸 X\n" +
+            "연결된 흐름을 따라가면 '애니메이션을 보면 팝콘을 먹는다'가 항상 성립하므로 ④번이 정답입니다.\n" +
+            "(참고: 나쵸를 먹으면 대우에 의해 팝콘 X → 액션영화 X가 됩니다.)"
+        }
+      ];
+
+      const CIRCLE_NUMS = ["①", "②", "③", "④"];
+
+      /* =========================================
+         2. 상태 관리 및 DOM 참조
+         ========================================= */
+      let currentIndex = 0;
+      let userAnswers = []; // 각 문항에서 사용자가 선택한 인덱스 저장
+
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+
+      const btnStart = document.getElementById("btn-start");
+      const btnNext = document.getElementById("btn-next");
+      const btnRestart = document.getElementById("btn-restart");
+
+      const categoryBadge = document.getElementById("category-badge");
+      const progressText = document.getElementById("progress-text");
+      const progressFill = document.getElementById("progress-fill");
+      const progressTrack = document.querySelector(".progress-track");
+
+      const questionSource = document.getElementById("question-source");
+      const questionText = document.getElementById("question-text");
+      const questionExtra = document.getElementById("question-extra");
+      const optionsList = document.getElementById("options-list");
+
+      const feedbackArea = document.getElementById("feedback-area");
+      const resultBanner = document.getElementById("result-banner");
+      const explanationBody = document.getElementById("explanation-body");
+
+      const finalScoreEl = document.getElementById("final-score");
+      const finalCountEl = document.getElementById("final-count");
+      const cheerMessageEl = document.getElementById("cheer-message");
+      const reviewListEl = document.getElementById("review-list");
+
+      /* =========================================
+         3. 화면 전환 및 렌더링 함수
+         ========================================= */
+      function showScreen(screen) {
+        startScreen.classList.add("hidden");
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.add("hidden");
+        screen.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /** 현재 문항 렌더링 */
+      function renderQuestion() {
+        const q = QUIZ_DATA[currentIndex];
+        const total = QUIZ_DATA.length;
+        const progressPercent = Math.round(((currentIndex + 1) / total) * 100);
+
+        // 상단 메타 및 진행바 업데이트
+        categoryBadge.textContent = q.category;
+        progressText.textContent = `${currentIndex + 1} / ${total}`;
+        progressFill.style.width = `${progressPercent}%`;
+        progressTrack.setAttribute("aria-valuenow", String(progressPercent));
+
+        // 문제 텍스트
+        questionSource.textContent = q.source;
+        questionText.textContent = `${q.id}. ${q.question}`;
+
+        // 추가 자료(수식 / 조건 / 표) 렌더링
+        questionExtra.innerHTML = "";
+
+        if (q.type === "formula") {
+          const box = document.createElement("div");
+          box.className = "formula-box";
+          box.textContent = q.formula;
+          questionExtra.appendChild(box);
+        } else if (q.type === "conditions") {
+          const box = document.createElement("div");
+          box.className = "condition-box";
+
+          const title = document.createElement("div");
+          title.className = "condition-title";
+          title.textContent = "📌 주어진 조건";
+          box.appendChild(title);
+
+          const ul = document.createElement("ul");
+          ul.className = "condition-list";
+          q.conditions.forEach((cond) => {
+            const li = document.createElement("li");
+            li.textContent = cond;
+            ul.appendChild(li);
+          });
+          box.appendChild(ul);
+          questionExtra.appendChild(box);
+        } else if (q.type === "table") {
+          const wrapper = document.createElement("div");
+          wrapper.className = "table-wrapper";
+
+          const caption = document.createElement("div");
+          caption.className = "table-caption";
+          caption.textContent = q.tableTitle;
+          wrapper.appendChild(caption);
+
+          const scrollDiv = document.createElement("div");
+          scrollDiv.className = "table-scroll";
+
+          const table = document.createElement("table");
+          table.className = "data-table";
+
+          const thead = document.createElement("thead");
+          const trHead = document.createElement("tr");
+          q.tableHeaders.forEach((h) => {
+            const th = document.createElement("th");
+            th.textContent = h;
+            trHead.appendChild(th);
+          });
+          thead.appendChild(trHead);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          q.tableRows.forEach((row) => {
+            const tr = document.createElement("tr");
+            row.forEach((cell) => {
+              const td = document.createElement("td");
+              td.textContent = cell;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          scrollDiv.appendChild(table);
+          wrapper.appendChild(scrollDiv);
+
+          const hint = document.createElement("div");
+          hint.className = "scroll-hint";
+          hint.textContent = "↔ 표가 잘리면 좌우로 밀어보세요";
+          wrapper.appendChild(hint);
+
+          const note = document.createElement("div");
+          note.className = "table-note";
+          note.textContent = q.tableNote;
+          wrapper.appendChild(note);
+
+          questionExtra.appendChild(wrapper);
+        }
+
+        // 4지선다 보기 버튼 렌더링
+        optionsList.innerHTML = "";
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.index = String(idx);
+
+          const numSpan = document.createElement("span");
+          numSpan.className = "option-num";
+          numSpan.textContent = CIRCLE_NUMS[idx];
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = optText;
+
+          btn.appendChild(numSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", () => handleSelectOption(idx));
+          optionsList.appendChild(btn);
+        });
+
+        // 해설 영역 숨김
+        feedbackArea.classList.add("hidden");
+        btnNext.textContent =
+          currentIndex === total - 1 ? "최종 점수 보기 🏆" : "다음 문제 →";
+      }
+
+      /** 보기 선택 시 즉시 채점 및 해설 표시 */
+      function handleSelectOption(selectedIndex) {
+        const q = QUIZ_DATA[currentIndex];
+        const isCorrect = selectedIndex === q.answerIndex;
+        userAnswers[currentIndex] = selectedIndex;
+
+        // 모든 버튼 잠금 및 스타일 반영
+        const buttons = optionsList.querySelectorAll(".option-btn");
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.answerIndex) {
+            btn.classList.add("is-correct");
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.add("is-wrong");
+          } else {
+            btn.classList.add("is-dimmed");
+          }
+        });
+
+        // 정답/오답 배너
+        resultBanner.className = "result-banner " + (isCorrect ? "correct" : "wrong");
+        resultBanner.textContent = isCorrect
+          ? "⭕ 정답입니다! 아주 잘 풀었어요."
+          : `❌ 아쉬워요! 정답은 ${CIRCLE_NUMS[q.answerIndex]} ${q.options[q.answerIndex]}입니다.`;
+
+        // 해설 표시
+        explanationBody.textContent = q.explanation;
+        feedbackArea.classList.remove("hidden");
+
+        // 모바일에서 해설이 자연스럽게 보이도록 살짝 스크롤
+        setTimeout(() => {
+          feedbackArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 60);
+      }
+
+      /** 최종 결과 화면 렌더링 */
+      function renderResult() {
+        const total = QUIZ_DATA.length;
+        let correctCount = 0;
+
+        QUIZ_DATA.forEach((q, idx) => {
+          if (userAnswers[idx] === q.answerIndex) {
+            correctCount++;
+          }
+        });
+
+        const score = Math.round((correctCount / total) * 100);
+        finalScoreEl.textContent = `${score}점`;
+        finalCountEl.textContent = `${total}문제 중 ${correctCount}문제 정답`;
+
+        // 점수대별 고3 맞춤 응원 메시지
+        let cheer = "";
+        if (score === 100) {
+          cheer = "완벽합니다! 🎉 GSAT 수리·추리 핵심 유형을 모두 정확히 꿰뚫고 있어요. 실전에서도 자신 있게 밀어붙이세요!";
+        } else if (score >= 80) {
+          cheer = "훌륭해요! 👏 실전 합격권 실력입니다. 틀린 한 문제만 해설로 가볍게 짚고 넘어가면 완벽해요!";
+        } else if (score >= 60) {
+          cheer = "좋은 출발이에요! 💪 기본 감각이 잡혀 있습니다. 아래 정오표에서 헷갈린 문제의 풀이 팁을 꼭 확인해 보세요.";
+        } else {
+          cheer = "괜찮아요, 지금 연습해서 다행입니다! 🔥 GSAT는 유형 파악이 핵심이에요. 해설을 보고 다시 한 번 도전해 볼까요?";
+        }
+        cheerMessageEl.textContent = cheer;
+
+        // 문항별 정오표 아코디언 생성
+        reviewListEl.innerHTML = "";
+        QUIZ_DATA.forEach((q, idx) => {
+          const userPick = userAnswers[idx];
+          const isCorrect = userPick === q.answerIndex;
+
+          const item = document.createElement("div");
+          item.className = "review-item";
+
+          const headerBtn = document.createElement("button");
+          headerBtn.type = "button";
+          headerBtn.className = "review-header";
+          headerBtn.setAttribute("aria-expanded", "false");
+
+          headerBtn.innerHTML = `
+            <div class="review-header-left">
+              <span class="ox-badge ${isCorrect ? "o" : "x"}">${isCorrect ? "O" : "X"}</span>
+              <div class="review-meta">
+                <span class="review-qnum">${q.id}번 문항</span>
+                <span class="review-cat">${q.category}</span>
+              </div>
+            </div>
+            <span class="review-chevron">▼</span>
+          `;
+
+          const body = document.createElement("div");
+          body.className = "review-body";
+
+          const qDiv = document.createElement("div");
+          qDiv.className = "review-question";
+          qDiv.textContent = q.formula
+            ? `${q.question} [ ${q.formula} ]`
+            : q.question;
+
+          const ansDiv = document.createElement("div");
+          ansDiv.className = "review-answers";
+
+          const correctLine = document.createElement("div");
+          correctLine.className = "ans-correct";
+          correctLine.textContent = `정답: ${CIRCLE_NUMS[q.answerIndex]} ${q.options[q.answerIndex]}`;
+          ansDiv.appendChild(correctLine);
+
+          if (!isCorrect && userPick !== undefined) {
+            const wrongLine = document.createElement("div");
+            wrongLine.className = "ans-user-wrong";
+            wrongLine.textContent = `내가 고른 답: ${CIRCLE_NUMS[userPick]} ${q.options[userPick]}`;
+            ansDiv.appendChild(wrongLine);
+          }
+
+          const expDiv = document.createElement("div");
+          expDiv.className = "review-exp";
+          expDiv.textContent = q.explanation;
+
+          body.appendChild(qDiv);
+          body.appendChild(ansDiv);
+          body.appendChild(expDiv);
+
+          headerBtn.addEventListener("click", () => {
+            const isOpen = item.classList.toggle("open");
+            headerBtn.setAttribute("aria-expanded", String(isOpen));
+          });
+
+          item.appendChild(headerBtn);
+          item.appendChild(body);
+          reviewListEl.appendChild(item);
+        });
+
+        showScreen(resultScreen);
+      }
+
+      /* =========================================
+         4. 이벤트 리스너 연결
+         ========================================= */
+      btnStart.addEventListener("click", () => {
+        currentIndex = 0;
+        userAnswers = [];
+        renderQuestion();
+        showScreen(quizScreen);
+      });
+
+      btnNext.addEventListener("click", () => {
+        if (currentIndex < QUIZ_DATA.length - 1) {
+          currentIndex++;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          renderResult();
+        }
+      });
+
+      btnRestart.addEventListener("click", () => {
+        currentIndex = 0;
+        userAnswers = [];
+        renderQuestion();
+        showScreen(quizScreen);
+      });
+    })();
+  </script>
+</body>
+</html>
