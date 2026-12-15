@@ -6,24 +6,20 @@
   <title>2023 GSAT 5급 제1회 최종모의고사 (120문항)</title>
   <style>
     /* =========================================
-       1. 디자인 토큰 및 기본 리셋
+       1. 디자인 토큰 및 기본 스타일
        ========================================= */
     :root {
-      --bg: #F2F5FA;
+      --bg: #F1F5F9;
       --card: #FFFFFF;
-      --text: #111827;
-      --text-sub: #4B5563;
-      --text-muted: #6B7280;
+      --text: #0F172A;
+      --text-sub: #334155;
+      --text-muted: #64748B;
       --border: #E2E8F0;
 
       --primary: #1D4ED8;
       --primary-hover: #1E40AF;
       --primary-light: #EFF6FF;
       --primary-border: #BFDBFE;
-
-      --accent: #0F766E;
-      --accent-light: #F0FDFA;
-      --accent-border: #99F6E4;
 
       --correct: #16A34A;
       --correct-bg: #F0FDF4;
@@ -32,6 +28,10 @@
       --wrong: #DC2626;
       --wrong-bg: #FEF2F2;
       --wrong-border: #FCA5A5;
+
+      --unanswered: #64748B;
+      --unanswered-bg: #F8FAFC;
+      --unanswered-border: #CBD5E1;
 
       --warn: #D97706;
       --warn-bg: #FFFBEB;
@@ -66,9 +66,10 @@
       max-width: 500px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 14px 14px 40px;
+      padding: 10px 12px 92px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
     }
 
     .hidden { display: none !important; }
@@ -77,41 +78,55 @@
       background: var(--card);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow);
-      padding: 20px 18px;
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 18px 16px;
+      border: 1px solid rgba(226, 232, 240, 0.95);
     }
 
-    /* 공통 버튼 */
+    /* 공통 버튼 (터치 편의 52px 이상) */
     .btn {
       width: 100%;
-      min-height: 54px;
-      padding: 14px 18px;
+      min-height: 52px;
+      padding: 12px 16px;
       border-radius: var(--radius-md);
       border: none;
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 16.5px;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.1s ease, background-color 0.16s ease, border-color 0.16s ease;
     }
-    .btn:active { transform: scale(0.985); }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
     .btn-primary {
       background: var(--primary);
       color: #fff;
       box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
     }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     .btn-secondary {
       background: #FFFFFF;
       color: var(--text);
       border: 1.5px solid var(--border);
     }
-    .btn-secondary:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn-secondary:hover:not(:disabled) { background: #F8FAFC; border-color: #CBD5E1; }
+
+    .btn-success {
+      background: var(--correct);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    }
+    .btn-success:hover:not(:disabled) { background: #15803D; }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: #B45309;
+      border: 1.5px solid var(--warn-border);
+    }
 
     .btn-danger {
       background: var(--wrong);
@@ -119,26 +134,93 @@
     }
 
     .btn-sm {
-      min-height: 40px;
-      padding: 8px 12px;
-      font-size: 14px;
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: 13.5px;
       border-radius: var(--radius-sm);
       width: auto;
     }
 
     /* =========================================
-       2. 시작 화면
+       2. 전역 상단 헤더 (오답노트 버튼 + 진행상태)
+       ========================================= */
+    .global-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-status {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .btn-notebook-top {
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-notebook-top:active { transform: scale(0.97); }
+
+    /* =========================================
+       3. 시작 화면
        ========================================= */
     #start-screen {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      padding-top: 8px;
+      gap: 14px;
     }
 
     .hero-card {
       text-align: center;
-      padding: 28px 18px 24px;
+      padding: 24px 16px 20px;
     }
 
     .hero-badge {
@@ -146,36 +228,36 @@
       background: var(--primary-light);
       color: var(--primary);
       border: 1px solid var(--primary-border);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
-      padding: 5px 13px;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .hero-title {
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 900;
-      line-height: 1.3;
+      line-height: 1.28;
       letter-spacing: -0.5px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .hero-sub {
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--text-sub);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .mode-card {
-      padding: 16px 12px;
+      padding: 15px 12px;
       border-radius: var(--radius-md);
       border: 2px solid var(--border);
       background: #F8FAFC;
@@ -190,29 +272,32 @@
     }
     .mode-title {
       font-size: 16px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--text);
       margin-bottom: 4px;
     }
     .mode-desc {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-sub);
-      line-height: 1.4;
+      line-height: 1.42;
     }
 
-    .scope-box {
+    .option-panel {
       text-align: left;
       background: #F8FAFC;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .scope-label {
-      font-size: 14px;
+    .panel-label {
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--text-sub);
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .scope-chips {
       display: grid;
@@ -221,12 +306,12 @@
     }
     .scope-chip {
       min-height: 46px;
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-radius: var(--radius-sm);
       border: 1.5px solid var(--border);
       background: #fff;
-      font-size: 14.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       color: var(--text);
       cursor: pointer;
       text-align: center;
@@ -237,18 +322,44 @@
       color: #fff;
     }
 
-    .info-note {
+    .switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .switch-btn {
+      min-height: 42px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
       font-size: 13.5px;
+      font-weight: 800;
       color: var(--text-sub);
-      background: #F8FAFC;
+      cursor: pointer;
+    }
+    .switch-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .exam-schedule-box {
+      text-align: left;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
       border-radius: var(--radius-md);
-      padding: 14px;
-      border: 1px solid var(--border);
-      line-height: 1.55;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: #1E3A8A;
+      line-height: 1.6;
     }
 
     /* =========================================
-       3. 문제 풀이 화면
+       4. 문제 풀이 화면
        ========================================= */
     #quiz-screen {
       display: flex;
@@ -256,31 +367,20 @@
       gap: 12px;
     }
 
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+    .quiz-subbar {
+      background: #fff;
       border-radius: var(--radius-md);
       padding: 12px 14px;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
-    .top-row {
+    .subbar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .top-left {
-      display: flex;
-      align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
 
     .badge {
@@ -296,15 +396,32 @@
     .badge-orig { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
     .badge-re { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
 
+    /* 타이머 및 경고 애니메이션 */
     .timer-pill {
       font-size: 15px;
       font-weight: 900;
-      color: var(--wrong);
-      background: var(--wrong-bg);
-      border: 1px solid var(--wrong-border);
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1.5px solid var(--primary-border);
       padding: 4px 10px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .timer-pill.warn-orange {
+      color: #B45309;
+      background: var(--warn-bg);
+      border-color: var(--warn);
+    }
+    .timer-pill.warn-red {
+      color: #fff;
+      background: var(--wrong);
+      border-color: var(--wrong);
+      animation: pulseRed 1s infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
     }
 
     .progress-row {
@@ -326,7 +443,7 @@
       transition: width 0.25s ease;
     }
     .progress-num {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--primary);
       white-space: nowrap;
@@ -343,8 +460,8 @@
       border-radius: 8px;
       border: 1.5px solid var(--border);
       background: #F8FAFC;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 800;
       color: var(--text-sub);
       cursor: pointer;
     }
@@ -353,24 +470,49 @@
       border-color: var(--primary);
       color: #fff;
     }
+    .exam-tab.locked {
+      background: #E2E8F0;
+      color: #94A3B8;
+      border-color: #CBD5E1;
+    }
 
     /* 문제 카드 */
     .q-header-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-meta-left {
       font-size: 13px;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
+    }
+    .btn-bookmark {
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .btn-bookmark.saved {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: #B45309;
     }
 
     .q-text {
-      font-size: 18.5px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
       line-height: 1.52;
       color: var(--text);
       margin-bottom: 14px;
+      white-space: pre-line;
     }
 
     .formula-box {
@@ -379,11 +521,11 @@
       border-radius: var(--radius-md);
       padding: 18px 14px;
       text-align: center;
-      font-size: 22px;
-      font-weight: 800;
+      font-size: 21px;
+      font-weight: 900;
       color: var(--primary);
       letter-spacing: 0.4px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       overflow-x: auto;
     }
 
@@ -391,8 +533,8 @@
       background: #F8FAFC;
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 8px;
+      padding: 13px 14px;
+      margin-bottom: 6px;
     }
     .cond-title {
       font-size: 13.5px;
@@ -409,7 +551,7 @@
     .cond-list li {
       position: relative;
       padding-left: 14px;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.48;
     }
     .cond-list li::before {
@@ -420,7 +562,7 @@
       font-weight: 900;
     }
 
-    /* 기호 조건식 칩 (추리 1~20) */
+    /* 기호 저울 조건식 (추리 1~20) */
     .eq-list {
       display: flex;
       flex-direction: column;
@@ -431,36 +573,45 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 18px;
+      padding: 9px 10px;
+      font-size: 17px;
       font-weight: 800;
+    }
+    .pan-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-bottom: 3px solid #64748B;
+      background: #F8FAFC;
+      border-radius: 6px 6px 2px 2px;
     }
     .sym-chip {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 30px;
-      height: 30px;
-      padding: 0 7px;
-      border-radius: 7px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 6px;
       background: var(--primary-light);
       color: var(--primary);
       border: 1px solid var(--primary-border);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
     }
-    .eq-sign { color: var(--text-muted); font-weight: 900; }
+    .eq-sign { color: var(--text-muted); font-weight: 900; padding: 0 2px; }
     .q-mark {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 30px;
-      border-radius: 7px;
+      width: 32px;
+      height: 28px;
+      border-radius: 6px;
       background: var(--warn-bg);
       color: var(--warn);
       border: 1.5px dashed var(--warn);
@@ -516,7 +667,7 @@
       border-radius: 8px;
     }
     .scroll-hint {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       text-align: right;
       margin-top: 3px;
@@ -532,7 +683,7 @@
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px 10px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .symbol-strip {
       display: grid;
@@ -550,7 +701,6 @@
       align-items: center;
       justify-content: center;
       padding: 4px 0;
-      border-radius: 6px;
     }
     .symbol-cell svg { width: 32px; height: 32px; }
     .target-symbol-box {
@@ -564,7 +714,6 @@
     }
     .target-symbol-box svg { width: 44px; height: 44px; }
 
-    /* 40번 미니 그래프 그리드 */
     .mini-graphs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -581,11 +730,10 @@
     .mini-graph-title {
       font-size: 12px;
       font-weight: 800;
-      color: var(--text);
       margin-bottom: 4px;
     }
 
-    /* 보기 버튼 */
+    /* 선택지 버튼 */
     .options-list {
       display: flex;
       flex-direction: column;
@@ -609,7 +757,7 @@
       gap: 12px;
       text-align: left;
       font-size: 16.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       cursor: pointer;
       transition: all 0.14s ease;
@@ -618,7 +766,7 @@
       flex-direction: column;
       justify-content: center;
       padding: 12px 8px;
-      min-height: 112px;
+      min-height: 114px;
       gap: 6px;
     }
     .option-btn:hover:not(:disabled) {
@@ -673,7 +821,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      animation: fadeUp 0.22s ease-out;
+      animation: fadeUp 0.2s ease-out;
     }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -682,7 +830,7 @@
     .fb-banner {
       padding: 13px 15px;
       border-radius: var(--radius-md);
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 800;
     }
     .fb-banner.correct { background: var(--correct-bg); color: var(--correct); border: 1.5px solid var(--correct-border); }
@@ -692,13 +840,13 @@
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 15px;
     }
     .exp-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--primary);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .exp-body {
       font-size: 15.5px;
@@ -707,127 +855,155 @@
       white-space: pre-line;
     }
 
-    /* 하단 네비게이션 */
-    .nav-bar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    /* =========================================
-       4. OMR 바텀시트 & 커스텀 모달
-       ========================================= */
-    .modal-backdrop {
+    /* 하단 고정 네비게이션 바 */
+    .bottom-dock {
       position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 100;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
     }
-    .modal-backdrop.center { align-items: center; padding: 16px; }
-
-    .sheet {
-      width: 100%;
+    .dock-inner {
       max-width: 500px;
-      max-height: 82vh;
-      background: #fff;
-      border-radius: 22px 22px 0 0;
-      padding: 18px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .dialog {
-      width: 100%;
-      max-width: 380px;
-      background: #fff;
-      border-radius: 20px;
-      padding: 22px 18px 18px;
-      text-align: center;
-    }
-    .dialog-title { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
-    .dialog-msg { font-size: 15px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.5; }
-    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .omr-grid {
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      overflow-y: auto;
-      padding: 4px 2px 10px;
+      grid-template-columns: 1fr 1fr 1fr 1.25fr;
+      gap: 6px;
     }
-    .omr-cell {
-      min-height: 44px;
-      border-radius: 10px;
+    .dock-btn {
+      min-height: 52px;
+      padding: 8px 6px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
-      background: #F8FAFC;
+      background: #fff;
+      color: var(--text);
       font-size: 14px;
-      font-weight: 700;
-      color: var(--text-sub);
+      font-weight: 800;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
       line-height: 1.2;
     }
-    .omr-cell.answered {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .omr-cell.current {
+    .dock-btn:active:not(:disabled) { transform: scale(0.97); }
+    .dock-btn:disabled { opacity: 0.42; }
+    .dock-btn.primary {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
     }
+    .dock-btn.grade {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #fff;
+    }
 
     /* =========================================
-       5. 결과 화면
+       5. 채점 결과 화면
        ========================================= */
     #result-screen {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
-    .score-hero { text-align: center; padding: 26px 18px; }
-    .score-big { font-size: 46px; font-weight: 900; color: var(--primary); line-height: 1.15; }
-    .score-sub { font-size: 17px; font-weight: 700; margin: 6px 0 4px; }
-    .score-time { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
+
+    .score-hero { text-align: center; padding: 22px 16px; }
+    .score-big { font-size: 44px; font-weight: 900; color: var(--primary); line-height: 1.1; }
+    .score-time { font-size: 13.5px; color: var(--text-muted); margin: 6px 0 14px; font-weight: 600; }
+
+    /* 핵심 3대 지표 대형 카드 */
+    .tri-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .metric-box {
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+    }
+    .metric-box.m-correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct); }
+    .metric-box.m-wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong); }
+    .metric-box.m-unans { background: var(--unanswered-bg); border-color: var(--unanswered-border); color: var(--unanswered); }
+    .metric-label { font-size: 12.5px; font-weight: 800; margin-bottom: 4px; }
+    .metric-val { font-size: 24px; font-weight: 900; line-height: 1.15; }
+
     .cheer-box {
       background: var(--primary-light);
       border: 1px solid var(--primary-border);
       border-radius: var(--radius-md);
-      padding: 13px 14px;
-      font-size: 15px;
+      padding: 12px 14px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #1E3A8A;
     }
 
-    .bar-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
-    .bar-item-top { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 700; margin-bottom: 5px; }
-    .bar-track { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.5s ease; }
-
-    .filter-row {
+    /* 영역별 3색 스택 막대그래프 & 세부 분석 */
+    .area-stat-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .area-stat-card:last-child { border-bottom: none; padding-bottom: 0; }
+    .area-stat-top {
       display: flex;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .stack-bar {
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 6px;
+    }
+    .stack-c { background: var(--correct); height: 100%; }
+    .stack-w { background: var(--wrong); height: 100%; }
+    .stack-u { background: #94A3B8; height: 100%; }
+    .area-stat-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 정오표 필터 탭 */
+    .filter-tabs-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       margin-bottom: 12px;
     }
-    .filter-btn {
-      flex: 1;
+    .f-tab {
       min-height: 40px;
+      padding: 6px 4px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       background: #F8FAFC;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
       cursor: pointer;
     }
-    .filter-btn.active {
+    .f-tab.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
@@ -843,23 +1019,24 @@
     .review-head {
       width: 100%;
       min-height: 54px;
-      padding: 12px 14px;
+      padding: 11px 12px;
       background: #fff;
       border: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
       text-align: left;
     }
-    .ox {
+    .status-dot {
       width: 28px; height: 28px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 900; flex-shrink: 0;
+      font-size: 13px; font-weight: 900; flex-shrink: 0;
     }
-    .ox.o { background: var(--correct-bg); color: var(--correct); border: 1.5px solid var(--correct-border); }
-    .ox.x { background: var(--wrong-bg); color: var(--wrong); border: 1.5px solid var(--wrong-border); }
+    .status-dot.o { background: var(--correct-bg); color: var(--correct); border: 1.5px solid var(--correct-border); }
+    .status-dot.x { background: var(--wrong-bg); color: var(--wrong); border: 1.5px solid var(--wrong-border); }
+    .status-dot.u { background: var(--unanswered-bg); color: var(--unanswered); border: 1.5px solid var(--unanswered-border); }
 
     .review-body {
       display: none;
@@ -878,79 +1055,275 @@
       padding: 10px 12px;
       white-space: pre-line;
     }
+
+    /* =========================================
+       6. 나만의 오답노트 화면
+       ========================================= */
+    #notebook-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .nb-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nb-filter-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nb-filter-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .nb-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nb-card.mastered {
+      border-color: var(--correct-border);
+      background: #FAFFFC;
+    }
+    .nb-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nb-memo-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .nb-memo-input {
+      width: 100%;
+      min-height: 76px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.5;
+      resize: vertical;
+      background: #FFFDF7;
+    }
+    .nb-memo-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .nb-card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* =========================================
+       7. OMR 바텀시트 & 커스텀 확인 모달
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.center { align-items: center; padding: 16px; }
+
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 82vh;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dialog {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+    }
+    .dialog-title { font-size: 19px; font-weight: 900; margin-bottom: 8px; }
+    .dialog-msg { font-size: 15px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.55; white-space: pre-line; }
+    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .omr-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      overflow-y: auto;
+      padding: 4px 2px 10px;
+    }
+    .omr-cell {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+    .omr-cell.answered {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .omr-cell.current {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .omr-cell.locked {
+      background: #E2E8F0;
+      border-color: #CBD5E1;
+      color: #94A3B8;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body>
   <main class="app">
+    <!-- ==================== 전역 상단 헤더 ==================== -->
+    <header class="global-header">
+      <div class="header-brand" id="btn-brand-home" title="홈으로 이동">
+        <div class="brand-logo">GSAT</div>
+        <div style="min-width:0;">
+          <div id="header-status" class="header-status">2023 GSAT 5급 모의고사</div>
+          <div id="header-sub" class="header-sub">수리40 · 추리40 · 지각40 (총 120문항)</div>
+        </div>
+      </div>
+      <button type="button" id="btn-open-notebook" class="btn-notebook-top">📒 내 오답노트 (0)</button>
+    </header>
+
     <!-- ==================== 1. 시작 화면 ==================== -->
     <section id="start-screen">
       <div class="card hero-card">
-        <span class="hero-badge">고3 모바일 필기 실전 대비</span>
+        <span class="hero-badge">고3 필기 실전 대비 · 모바일 최적화</span>
         <h1 class="hero-title">2023 GSAT 5급<br />제1회 최종모의고사</h1>
-        <p class="hero-sub">수리 40 + 추리 40 + 지각 40 · 총 120문항</p>
+        <p class="hero-sub">채점 · 취약영역 분석 · 오답노트 자동 생성</p>
 
         <div class="mode-grid">
-          <button type="button" class="mode-card active" id="mode-practice">
-            <div class="mode-title">📝 연습 모드</div>
-            <div class="mode-desc">즉시 채점 &amp; 단계별 해설<br />영역별 선택 응시</div>
-          </button>
-          <button type="button" class="mode-card" id="mode-exam">
+          <button type="button" class="mode-card active" id="mode-exam">
             <div class="mode-title">⏱️ 실전 모의고사</div>
-            <div class="mode-desc">45분 타이머 · 120문항<br />OMR 빠른 이동 &amp; 제출</div>
+            <div class="mode-desc">수리 15분 · 추리 20분<br />지각 10분 교시별 타이머</div>
+          </button>
+          <button type="button" class="mode-card" id="mode-practice">
+            <div class="mode-title">📝 연습 모드</div>
+            <div class="mode-desc">영역별 선택 응시<br />즉시 해설 / 일괄 채점</div>
           </button>
         </div>
 
-        <div class="scope-box" id="scope-box">
-          <div class="scope-label">응시 영역 선택 (연습 모드)</div>
-          <div class="scope-chips">
-            <button type="button" class="scope-chip active" data-scope="all">전체 (120문항)</button>
-            <button type="button" class="scope-chip" data-scope="math">01 수리능력 (40)</button>
-            <button type="button" class="scope-chip" data-scope="logic">02 추리능력 (40)</button>
-            <button type="button" class="scope-chip" data-scope="perc">03 지각능력 (40)</button>
+        <!-- 실전 모의고사 시간표 안내 -->
+        <div id="exam-info-panel" class="exam-schedule-box">
+          <strong>📋 실전 모의고사 교시별 제한시간 (총 120문항)</strong><br />
+          • <strong>1교시 수리능력</strong> (1~40번): <strong>15분 (15:00)</strong><br />
+          • <strong>2교시 추리능력</strong> (41~80번): <strong>20분 (20:00)</strong><br />
+          • <strong>3교시 지각능력</strong> (81~120번): <strong>10분 (10:00)</strong><br />
+          <span style="font-size:12.5px; color:#3B82F6;">※ 각 교시 시간 종료 시 자동 잠금 후 다음 교시로 넘어갑니다.</span>
+        </div>
+
+        <!-- 연습 모드 설정 패널 -->
+        <div id="practice-info-panel" class="option-panel hidden">
+          <div>
+            <div class="panel-label">1. 응시 영역 선택</div>
+            <div class="scope-chips">
+              <button type="button" class="scope-chip active" data-scope="all">전체 (120문항)</button>
+              <button type="button" class="scope-chip" data-scope="math">01 수리능력 (40)</button>
+              <button type="button" class="scope-chip" data-scope="logic">02 추리능력 (40)</button>
+              <button type="button" class="scope-chip" data-scope="perc">03 지각능력 (40)</button>
+            </div>
+          </div>
+          <div>
+            <div class="panel-label">2. 채점 방식 선택</div>
+            <div class="switch-row">
+              <button type="button" class="switch-btn active" id="sw-instant">즉시 정답·해설 보기</button>
+              <button type="button" class="switch-btn" id="sw-batch">다 풀고 채점하기</button>
+            </div>
           </div>
         </div>
 
         <button type="button" id="btn-start" class="btn btn-primary">시험 시작하기 →</button>
       </div>
 
-      <div class="info-note">
-        <strong>📌 문항 구성 안내</strong><br />
-        • <span class="badge badge-orig">원문 수록</span> 수리 1~40번, 추리 21~40번 (첨부 PDF 원문 그대로 수록)<br />
-        • <span class="badge badge-re">동형 재구성</span> 추리 1~20번(기호 추리), 지각 1~40번(기호 찾기·도형 회전·3D 블록 SVG 렌더링)
+      <div class="card" style="padding:14px 16px; font-size:13.5px; color:var(--text-sub); line-height:1.6;">
+        <strong>💡 학습 활용 팁</strong><br />
+        • 풀이 중 언제든 하단의 <strong>[✅ 채점하기]</strong>를 눌러 맞춘·틀린·안 푼 문항을 확인할 수 있습니다.<br />
+        • 틀린 문제와 풀지 못한 문제는 원클릭으로 <strong>[📒 내 오답노트]</strong>에 담아 나만의 풀이전략을 적고 다시 풀 수 있습니다.
       </div>
     </section>
 
     <!-- ==================== 2. 문제 풀이 화면 ==================== -->
     <section id="quiz-screen" class="hidden">
-      <header class="top-bar">
-        <div class="top-row">
-          <div class="top-left">
-            <span id="area-badge" class="badge badge-area">01 수리능력</span>
+      <div class="quiz-subbar">
+        <div class="subbar-top">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span id="area-badge" class="badge badge-area">1교시 수리능력</span>
             <span id="origin-badge" class="badge badge-orig">원문 수록</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <span id="timer-pill" class="timer-pill hidden">45:00</span>
-            <button type="button" id="btn-omr" class="btn btn-secondary btn-sm">OMR</button>
-            <button type="button" id="btn-submit-top" class="btn btn-danger btn-sm hidden">제출</button>
+            <span id="timer-pill" class="timer-pill hidden">15:00</span>
+            <button type="button" id="btn-next-period" class="btn btn-warn btn-sm hidden">교시마감</button>
           </div>
         </div>
 
         <div class="progress-row">
           <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
-          <span id="progress-num" class="progress-num">1 / 120</span>
+          <span id="progress-num" class="progress-num">1 / 120 (풀이 0)</span>
         </div>
 
         <div id="exam-tabs" class="exam-tabs hidden">
-          <button type="button" class="exam-tab" data-jump="math">수리 (1~40)</button>
-          <button type="button" class="exam-tab" data-jump="logic">추리 (41~80)</button>
-          <button type="button" class="exam-tab" data-jump="perc">지각 (81~120)</button>
+          <button type="button" class="exam-tab" data-period="0">1교시 수리(15분)</button>
+          <button type="button" class="exam-tab" data-period="1">2교시 추리(20분)</button>
+          <button type="button" class="exam-tab" data-period="2">3교시 지각(10분)</button>
         </div>
-      </header>
+      </div>
 
       <article class="card">
         <div class="q-header-meta">
-          <span id="q-subcat">기초연산</span>
-          <span id="q-num-label">문항 1</span>
+          <span id="q-subcat" class="q-meta-left">기초연산 · 수리 1번</span>
+          <button type="button" id="btn-toggle-nb" class="btn-bookmark">📌 오답노트 담기</button>
         </div>
         <h2 id="q-text" class="q-text"></h2>
         <div id="q-extra"></div>
@@ -965,58 +1338,135 @@
           <div id="exp-body" class="exp-body"></div>
         </div>
       </div>
-
-      <div class="nav-bar">
-        <button type="button" id="btn-prev" class="btn btn-secondary">← 이전</button>
-        <button type="button" id="btn-home-mid" class="btn btn-secondary" style="padding:0 14px;">홈</button>
-        <button type="button" id="btn-next" class="btn btn-primary">다음 →</button>
-      </div>
     </section>
 
-    <!-- ==================== 3. 최종 결과 화면 ==================== -->
+    <!-- 하단 고정 네비게이션 도크 (풀이 화면 전용) -->
+    <nav id="bottom-dock" class="bottom-dock hidden">
+      <div class="dock-inner">
+        <button type="button" id="btn-prev" class="dock-btn">← 이전</button>
+        <button type="button" id="btn-omr" class="dock-btn">OMR<br /><span id="omr-mini-cnt" style="font-size:11px; color:var(--primary);">0/120</span></button>
+        <button type="button" id="btn-next" class="dock-btn primary">다음 →</button>
+        <button type="button" id="btn-grade-now" class="dock-btn grade">✅ 채점하기</button>
+      </div>
+    </nav>
+
+    <!-- ==================== 3. 채점 결과 대시보드 화면 ==================== -->
     <section id="result-screen" class="hidden">
       <div class="card score-hero">
-        <div style="font-size:14px; font-weight:700; color:var(--text-muted);">최종 성적 리포트</div>
+        <div style="font-size:13.5px; font-weight:800; color:var(--text-muted);">채점 결과 리포트</div>
         <div id="res-score" class="score-big">0점</div>
-        <div id="res-count" class="score-sub">0 / 120문항 정답</div>
-        <div id="res-time" class="score-time">소요 시간: 00분 00초</div>
+        <div id="res-time" class="score-time">총 소요 시간: 00분 00초</div>
+
+        <!-- 핵심 3대 지표 대형 카드 -->
+        <div class="tri-metrics">
+          <div class="metric-box m-correct">
+            <div class="metric-label">🟢 맞춘 개수</div>
+            <div id="m-correct-val" class="metric-val">0개</div>
+          </div>
+          <div class="metric-box m-wrong">
+            <div class="metric-label">🔴 틀린 개수</div>
+            <div id="m-wrong-val" class="metric-val">0개</div>
+          </div>
+          <div class="metric-box m-unans">
+            <div class="metric-label">⚪ 풀지 못함</div>
+            <div id="m-unans-val" class="metric-val">0개</div>
+          </div>
+        </div>
+
         <div id="res-cheer" class="cheer-box"></div>
       </div>
 
+      <!-- 영역별 세부 채점 분석표 -->
       <div class="card">
-        <div style="font-size:16.5px; font-weight:800;">📊 영역별 정답률</div>
-        <div id="area-bars" class="bar-list"></div>
+        <div style="font-size:16.5px; font-weight:900; margin-bottom:4px;">📊 영역별 세부 채점 분석</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">초록: 맞춘 문제 / 빨강: 틀린 문제 / 회색: 풀지 못한 문제</div>
+        <div id="area-analysis-list"></div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <button type="button" id="btn-retry-wrong" class="btn btn-primary">오답만 다시 풀기</button>
-        <button type="button" id="btn-go-home" class="btn btn-secondary">처음으로</button>
+      <!-- 원클릭 액션 바 -->
+      <div class="action-stack">
+        <button type="button" id="btn-bulk-notebook" class="btn btn-primary">📌 틀린 문제 + 풀지 못한 문제 한 번에 오답노트 만들기</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" id="btn-retry-wrong" class="btn btn-secondary">🔄 틀린 문제 다시 풀기</button>
+          <button type="button" id="btn-go-home" class="btn btn-secondary">🏠 홈으로</button>
+        </div>
       </div>
 
+      <!-- 문항별 상세 정오표 -->
       <div class="card">
-        <div style="font-size:16.5px; font-weight:800; margin-bottom:10px;">📋 문항별 해설 &amp; 복습</div>
-        <div class="filter-row">
-          <button type="button" class="filter-btn active" id="filter-wrong">오답만 보기</button>
-          <button type="button" class="filter-btn" id="filter-all">전체 보기</button>
+        <div style="font-size:16.5px; font-weight:900; margin-bottom:10px;">📋 문항별 상세 정오표 &amp; 해설</div>
+        <div class="filter-tabs-4">
+          <button type="button" class="f-tab active" data-rfilter="all">전체</button>
+          <button type="button" class="f-tab" data-rfilter="correct">맞춘 문제</button>
+          <button type="button" class="f-tab" data-rfilter="wrong">틀린 문제</button>
+          <button type="button" class="f-tab" data-rfilter="unanswered">풀지 못함</button>
         </div>
         <div id="review-list" class="review-list"></div>
       </div>
     </section>
+
+    <!-- ==================== 4. 나만의 오답노트 화면 ==================== -->
+    <section id="notebook-screen" class="hidden">
+      <div class="card nb-toolbar">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="font-size:19px; font-weight:900;">📒 나만의 오답노트</h2>
+            <div id="nb-count-desc" style="font-size:13px; color:var(--text-muted);">저장된 문항 0개</div>
+          </div>
+          <button type="button" id="btn-nb-back" class="btn btn-secondary btn-sm">← 돌아가기</button>
+        </div>
+
+        <!-- 영역 필터 -->
+        <div class="nb-filter-row">
+          <button type="button" class="f-tab active" data-nbarea="all">전체 영역</button>
+          <button type="button" class="f-tab" data-nbarea="math">수리</button>
+          <button type="button" class="f-tab" data-nbarea="logic">추리</button>
+          <button type="button" class="f-tab" data-nbarea="perc">지각</button>
+        </div>
+
+        <!-- 복습 상태 필터 -->
+        <div class="nb-filter-row-3">
+          <button type="button" class="f-tab active" data-nbstatus="all">전체 상태</button>
+          <button type="button" class="f-tab" data-nbstatus="unmastered">복습 전</button>
+          <button type="button" class="f-tab" data-nbstatus="mastered">이해 완료</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" id="btn-nb-quiz" class="btn btn-primary btn-sm" style="min-height:46px; width:100%;">🔄 오답노트만 다시 풀기</button>
+          <button type="button" id="btn-nb-export" class="btn btn-secondary btn-sm" style="min-height:46px; width:100%;">💾 HTML 파일로 저장</button>
+        </div>
+      </div>
+
+      <div id="nb-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
   </main>
 
-  <!-- OMR 바텀시트 -->
+  <!-- OMR 답안지 바텀시트 -->
   <div id="omr-modal" class="modal-backdrop hidden">
     <div class="sheet">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:17px;">OMR 문항 빠른 이동</strong>
+        <strong style="font-size:17px;">OMR 답안지 현황 &amp; 빠른 이동</strong>
         <button type="button" id="btn-close-omr" class="btn btn-secondary btn-sm">닫기</button>
       </div>
-      <div id="omr-summary" style="font-size:13.5px; color:var(--text-sub);"></div>
+      <div id="omr-summary" style="font-size:13.5px; color:var(--text-sub); font-weight:700;"></div>
       <div id="omr-grid" class="omr-grid"></div>
     </div>
   </div>
 
-  <!-- 커스텀 확인 다이얼로그 (alert/confirm 대체) -->
+  <!-- 채점 확인 전용 모달 (안 푼 문제 보러가기 / 지금 채점하기) -->
+  <div id="grade-modal" class="modal-backdrop center hidden">
+    <div class="dialog">
+      <div class="dialog-title">✅ 답안 제출 및 채점</div>
+      <div id="grade-modal-msg" class="dialog-msg"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="btn-grade-confirm" class="btn btn-success">지금 채점하기</button>
+        <button type="button" id="btn-jump-unanswered" class="btn btn-warn">안 푼 문제 보러가기</button>
+        <button type="button" id="btn-grade-cancel" class="btn btn-secondary">계속 풀기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 일반 확인 다이얼로그 -->
   <div id="confirm-modal" class="modal-backdrop center hidden">
     <div class="dialog">
       <div id="confirm-title" class="dialog-title">확인</div>
@@ -1028,24 +1478,31 @@
     </div>
   </div>
 
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast hidden"></div>
+
   <script>
     (function () {
       "use strict";
 
       const CIRCLES = ["①", "②", "③", "④"];
+      const STORAGE_KEY = "gsat_2023_mock1_notebook_v1";
+
+      // 교시별 제한시간 정의 (1교시 수리 15분, 2교시 추리 20분, 3교시 지각 10분)
+      const PERIODS = [
+        { idx: 0, area: "math", label: "1교시 수리능력", short: "수리", start: 0, end: 39, limitSec: 15 * 60 },
+        { idx: 1, area: "logic", label: "2교시 추리능력", short: "추리", start: 40, end: 79, limitSec: 20 * 60 },
+        { idx: 2, area: "perc", label: "3교시 지각능력", short: "지각", start: 80, end: 119, limitSec: 10 * 60 }
+      ];
 
       /* ===========================================================
          1. SVG 렌더링 헬퍼 (지각능력 40문항 + 수리 40번 그래프)
          =========================================================== */
-
-      // 1-1. 지각 1~20번용 유사 기호 SVG 생성기 (5세트 × 8개 = 40종)
       function makePerceptSymbolSVG(setIdx, symIdx) {
-        const s = 40;
         const stroke = "#1E293B";
         const blue = "#1D4ED8";
         let body = "";
         if (setIdx === 0) {
-          // 세트1: 사각형 내부 선/점 변형
           const shapes = [
             `<rect x="7" y="7" width="26" height="26" fill="none" stroke="${stroke}" stroke-width="2.5"/><line x1="20" y1="7" x2="20" y2="33" stroke="${stroke}" stroke-width="2.5"/><line x1="7" y1="20" x2="33" y2="20" stroke="${stroke}" stroke-width="2.5"/>`,
             `<rect x="7" y="7" width="26" height="26" fill="none" stroke="${stroke}" stroke-width="2.5"/><line x1="7" y1="20" x2="33" y2="20" stroke="${stroke}" stroke-width="2.5"/>`,
@@ -1058,7 +1515,6 @@
           ];
           body = shapes[symIdx];
         } else if (setIdx === 1) {
-          // 세트2: 원과 분할/점 변형
           const shapes = [
             `<circle cx="20" cy="20" r="13" fill="none" stroke="${stroke}" stroke-width="2.5"/><circle cx="20" cy="20" r="5" fill="${stroke}"/>`,
             `<circle cx="20" cy="20" r="13" fill="none" stroke="${stroke}" stroke-width="2.5"/><circle cx="20" cy="20" r="6.5" fill="none" stroke="${stroke}" stroke-width="2.5"/>`,
@@ -1071,11 +1527,9 @@
           ];
           body = shapes[symIdx];
         } else if (setIdx === 2) {
-          // 세트3: 화살표 방향 8종
           const degs = [0, 45, 90, 135, 180, 225, 270, 315];
           body = `<g transform="rotate(${degs[symIdx]} 20 20)"><line x1="20" y1="31" x2="20" y2="10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/><polyline points="12,17 20,9 28,17" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="31" r="2.5" fill="${blue}"/></g>`;
         } else if (setIdx === 3) {
-          // 세트4: 마름모/삼각형 변형 8종
           const shapes = [
             `<polygon points="20,6 34,20 20,34 6,20" fill="none" stroke="${stroke}" stroke-width="2.5"/><circle cx="20" cy="20" r="4" fill="${stroke}"/>`,
             `<polygon points="20,6 34,20 20,34 6,20" fill="none" stroke="${stroke}" stroke-width="2.5"/><line x1="20" y1="6" x2="20" y2="34" stroke="${stroke}" stroke-width="2.5"/>`,
@@ -1088,7 +1542,6 @@
           ];
           body = shapes[symIdx];
         } else {
-          // 세트5: F/L형 비대칭 기호 회전/반전 8종
           const transforms = [
             "rotate(0 20 20)", "rotate(90 20 20)", "rotate(180 20 20)", "rotate(270 20 20)",
             "translate(40,0) scale(-1,1)", "translate(40,0) scale(-1,1) rotate(90 20 20)",
@@ -1096,50 +1549,40 @@
           ];
           body = `<g transform="${transforms[symIdx]}"><path d="M13,32 L13,9 L28,9 M13,20 L24,20" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="27" r="3.2" fill="${blue}"/></g>`;
         }
-        return `<svg viewBox="0 0 ${s} ${s}" aria-hidden="true">${body}</svg>`;
+        return `<svg viewBox="0 0 40 40" aria-hidden="true">${body}</svg>`;
       }
 
-      // 1-2. 지각 21~30번용 비대칭 복합 도형 SVG (회전/반전 판별 100% 명확)
       function makeAsymShapeSVG(shapeId, rotDeg, mirror) {
         const shapes = [
-          // 0: 깃발+점
           `<rect x="26" y="14" width="12" height="72" rx="3" fill="#1E293B"/>
            <polygon points="38,14 82,28 38,44" fill="#1D4ED8"/>
            <circle cx="64" cy="68" r="11" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
            <line x1="16" y1="86" x2="54" y2="86" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>`,
-          // 1: 꺾인 화살표+사각형
           `<path d="M22,78 L22,26 L74,26" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
            <polygon points="68,12 88,26 68,40" fill="#1D4ED8"/>
            <rect x="48" y="54" width="26" height="22" rx="4" fill="#10B981" stroke="#1E293B" stroke-width="3"/>
            <circle cx="22" cy="78" r="7" fill="#EF4444"/>`,
-          // 2: 반원+삼각 날개+점
           `<path d="M25,20 A30,30 0 0,1 25,80 Z" fill="#1D4ED8" stroke="#1E293B" stroke-width="3"/>
            <polygon points="55,20 85,20 55,50" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
            <line x1="55" y1="62" x2="84" y2="82" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
            <circle cx="78" cy="54" r="6" fill="#EF4444"/>`,
-          // 3: L자 블록+대각선+원
           `<path d="M20,18 L44,18 L44,58 L82,58 L82,82 L20,82 Z" fill="#DBEAFE" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
            <circle cx="32" cy="32" r="7" fill="#1D4ED8"/>
            <polygon points="58,18 82,18 82,42" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>`,
-          // 4: 원형 다이얼 비대칭
           `<circle cx="50" cy="50" r="36" fill="#F8FAFC" stroke="#1E293B" stroke-width="3.5"/>
            <path d="M50,50 L50,14 A36,36 0 0,1 86,50 Z" fill="#1D4ED8"/>
            <rect x="24" y="56" width="18" height="18" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
            <line x1="50" y1="50" x2="74" y2="76" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>`
         ];
         const mirrorTf = mirror ? "translate(100,0) scale(-1,1) " : "";
-        const tf = `rotate(${rotDeg} 50 50) ${mirrorTf}`;
-        return `<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><g transform="${tf}">${shapes[shapeId % shapes.length]}</g></svg>`;
+        return `<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><g transform="rotate(${rotDeg} 50 50) ${mirrorTf}">${shapes[shapeId % shapes.length]}</g></svg>`;
       }
 
-      // 1-3. 지각 31~40번용 3D 등각투영(Isometric) 블록 쌓기 SVG
       function makeIsoBlocksSVG(matrix) {
         const rows = matrix.length;
         const cols = matrix[0].length;
         const dx = 22, dy = 12, dz = 22;
         const cubes = [];
-
-        // Painter's algorithm: 뒤(r=0, c=0)에서 앞(r=rows-1, c=cols-1), 아래층(z=0)에서 위층
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const h = matrix[r][c];
@@ -1157,10 +1600,9 @@
             }
           }
         }
-        return `<svg viewBox="-125 -85 250 185" width="230" height="170" aria-hidden="true">${cubes.join("")}</svg>`;
+        return `<svg viewBox="-125 -85 250 185" width="220" height="162" aria-hidden="true">${cubes.join("")}</svg>`;
       }
 
-      // 1-4. 수리 40번용 4개 미니 SVG 그래프
       function makeQ40GraphsHTML() {
         return `
           <div class="mini-graphs-grid">
@@ -1217,7 +1659,7 @@
       function buildAllQuestions() {
         const list = [];
 
-        // ---------- [1영역] 수리능력검사 1~20 (기초연산, 원문 수록) ----------
+        // [1영역] 수리능력 1~20 (기초연산)
         const mathCalc = [
           ["545 - 245 - 247 + 112", ["145", "155", "165", "175"], 2, "545 - 245 = 300\n300 - 247 = 53\n53 + 112 = 165"],
           ["512,745 - 425,427 + 23,147", ["107,465", "108,465", "109,465", "110,465"], 3, "512,745 - 425,427 = 87,318\n87,318 + 23,147 = 110,465"],
@@ -1242,13 +1684,14 @@
         ];
         mathCalc.forEach((m, i) => {
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "math", areaName: "01 수리능력", subcat: "기초연산", numInArea: i + 1, origin: "orig",
             question: "다음 식을 계산한 값을 구하시오.",
             type: "formula", formula: m[0], options: m[1], answer: m[2], explanation: m[3]
           });
         });
 
-        // ---------- [1영역] 수리능력검사 21~30 (응용수리, 원문 수록) ----------
+        // [1영역] 수리능력 21~30 (응용수리)
         const mathApp = [
           ["세화와 성현이는 24km 떨어진 두 지점에서 동시에 출발하여 마주보고 걷다가 만났다. 세화는 시속 5km, 성현이는 시속 3km로 걸었다고 할 때, 세화가 걸은 거리는?",
             ["15km", "15.5km", "16.2km", "17km"], 0,
@@ -1284,13 +1727,14 @@
         ];
         mathApp.forEach((m, i) => {
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "math", areaName: "01 수리능력", subcat: "응용수리", numInArea: 21 + i, origin: "orig",
             question: m[0], type: m[4] ? "conditions" : "text", conditions: m[4] || null,
             options: m[1], answer: m[2], explanation: m[3]
           });
         });
 
-        // ---------- [1영역] 수리능력검사 31~40 (자료해석, 원문 수록) ----------
+        // [1영역] 수리능력 31~40 (자료해석)
         const mathData = [
           {
             q: "다음은 연도별 1분기 A국립공원 방문객 수를 나타낸 자료이다. 2022년 1분기 A국립공원 방문객 수와 방문객 수 비율을 바르게 짝지은 것은?",
@@ -1488,54 +1932,46 @@
         ];
         mathData.forEach((d, i) => {
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "math", areaName: "01 수리능력", subcat: "자료해석", numInArea: 31 + i, origin: "orig",
             question: d.q, type: "table", table: d.table, conditions: d.conditions || null,
             customHTML: d.customHTML || null, options: d.opts, answer: d.ans, explanation: d.exp
           });
         });
 
-        // ---------- [2영역] 추리능력검사 1~20 (문자·기호 조건 추리, 동형 재구성 10세트 × 2문항) ----------
+        // [2영역] 추리능력 1~20 (문자·기호 저울 조건 추리, 동형 재구성)
         const logicSym = [
-          // 세트 1 (가=2, 나=1, 다=0.5) -> 다=1, 나=2, 가=4
           { eqs: [[["가"], ["나", "나"]], [["다", "다"], ["나"]], [["?"], ["가", "나"]]], opts: ["가가", "가나나", "나나나", "나나나나"], ans: 2, exp: "가 = 나+나 이므로 가+나 = 나+나+나 (나 3개)입니다." },
           { eqs: [[["가"], ["나", "나"]], [["나"], ["라"]], [["나", "라"], ["?"]]], opts: ["가", "가나", "라라라", "라라라라"], ans: 0, exp: "나 = 라 이므로 나+라 = 나+나 = 가 입니다." },
-          // 세트 2 (1점=1, 4점=2, 8점=4, 20점=8)
           { eqs: [[["1점", "1점"], ["4점"]], [["4점", "4점"], ["8점"]], [["8점", "1점"], ["?"]]], opts: ["1점 1점 1점 4점 4점", "1점 1점 1점 1점 1점", "4점 4점 8점", "8점 8점"], ans: 1, exp: "1점=1이라 하면 4점=2, 8점=4입니다.\n8점 + 1점 = 4 + 1 = 5이므로 '1점' 5개(②)와 같습니다." },
           { eqs: [[["1점", "1점"], ["4점"]], [["4점", "4점", "4점", "4점"], ["20점"]], [["20점"], ["?"]]], opts: ["1점 × 6개", "1점 × 8개", "1점 × 10개", "1점 × 12개"], ans: 1, exp: "4점 = 1점 × 2개이므로 20점 = 4점 × 4개 = 1점 × 8개입니다." },
-          // 세트 3 (─=1, ▬=3, █=6)
           { eqs: [[["─", "─", "─"], ["▬"]], [["▬", "▬"], ["█"]], [["█", "█"], ["?"]]], opts: ["▬ ▬ ▬ ─ ─ ─", "▬ ▬ ─ ─ ─ ─", "─ × 9개", "█ ▬ ▬ ▬"], ans: 0, exp: "─=1, ▬=3, █=6입니다.\n█+█ = 12이며, ① ▬×3 + ─×3 = 9 + 3 = 12로 일치합니다." },
           { eqs: [[["─", "─", "─"], ["▬"]], [["■"], ["▬", "─"]], [["■", "■"], ["?"]]], opts: ["▬ ▬ ▬", "▬ ▬ ─ ─ ─", "─ × 6개", "▬ ─ ─ ─ ─ ─"], ans: 3, exp: "─=1, ▬=3이므로 ■ = 3 + 1 = 4입니다.\n■+■ = 8이며, ④ ▬(3) + ─×5(5) = 8로 일치합니다." },
-          // 세트 4 (N=1, AP=4, Pi=4, Fa=4)
           { eqs: [[["AP"], ["Pi"]], [["AP"], ["N", "N", "N", "N"]], [["N", "N", "N", "N"], ["?"]]], opts: ["Pi", "Pi Pi", "AP AP", "N N Pi"], ans: 0, exp: "AP = Pi 이고 AP = NNNN 이므로 NNNN = Pi 입니다." },
           { eqs: [[["AP"], ["Pi"]], [["Pi"], ["Fa"]], [["Fa", "Fa"], ["?"]]], opts: ["AP", "AP AP", "Fa Pi AP", "Pi Pi Pi"], ans: 1, exp: "AP = Pi = Fa 이므로 Fa + Fa = AP + AP 입니다." },
-          // 세트 5 (◎=2, Φ=1, ∮=1.5 -> Φ=2, ◎=4, ∮=3)
           { eqs: [[["◎"], ["Φ", "Φ"]], [["∮", "∮"], ["◎", "Φ"]], [["∮", "∮", "Φ", "Φ"], ["?"]]], opts: ["∮ ∮ ∮", "∮ ∮ ◎ ◎", "◎ ◎ Φ", "◎ ◎ ◎ ◎"], ans: 2, exp: "Φ=1, ◎=2라 하면 ∮+∮ = 3입니다.\n따라서 ∮+∮+Φ+Φ = 3 + 2 = 5이며, ③ ◎+◎+Φ = 2+2+1 = 5입니다." },
           { eqs: [[["◎"], ["Φ", "Φ"]], [["Φ", "Φ", "Φ", "Φ"], ["◐"]], [["◐", "◐"], ["?"]]], opts: ["◎ ◎ ◎ ◎", "◎ ◎ ◎ ◎ ◎", "◐ Φ Φ", "◎ ◎ Φ Φ"], ans: 0, exp: "Φ=1, ◎=2, ◐=4입니다.\n◐+◐ = 8이므로 ◎ 4개(①)와 같습니다." },
-          // 세트 6 (✋=3, (3)=3, (6)=6, (9)=9)
           { eqs: [[["✋"], ["(3)"]], [["✋", "✋"], ["(6)"]], [["?"], ["✋", "✋", "(6)"]]], opts: ["(6)(6)(6)", "(3)(3)(3)(6)", "(3)(3)✋✋", "(3)(3)(6)✋"], ans: 2, exp: "✋=(3)=3, (6)=6입니다.\n✋+✋+(6) = 3+3+6 = 12이며, ③ (3)+(3)+✋+✋ = 12입니다." },
           { eqs: [[["✋"], ["(3)"]], [["(9)"], ["✋", "✋", "✋"]], [["?"], ["(9)", "(9)", "(9)"]]], opts: ["(3) × 7개", "(3) × 9개", "✋×3 + (3)×3", "✋×4 + (3)×4"], ans: 1, exp: "(9) = ✋×3 = (3)×3이므로 (9)×3 = (3)×9개입니다." },
-          // 세트 7 (◐=2, ◑=1, ○=1, ▲=2)
           { eqs: [[["◐"], ["◑", "◑"]], [["○"], ["◑"]], [["◐"], ["?"]]], opts: ["◑ ○ ○", "○ ○", "○ ○ ○ ○", "○ ○ ◑"], ans: 1, exp: "◐ = ◑+◑ 이고 ○ = ◑ 이므로 ◐ = ○+○ 입니다." },
           { eqs: [[["◐"], ["◑", "◑"]], [["▲"], ["◐"]], [["?"], ["◑", "◑", "◑", "◑"]]], opts: ["▲", "▲ ▲", "▲ ▲ ▲", "▲ ▲ ▲ ▲"], ans: 1, exp: "▲ = ◐ = ◑×2 이므로 ◑×4 = ▲×2 입니다." },
-          // 세트 8 (∴=1, ≡=2, ÷=2)
           { eqs: [[["∴", "∴"], ["≡"]], [["∴", "∴"], ["÷"]], [["÷", "÷"], ["?"]]], opts: ["≡", "≡ ≡", "≡ ∴", "∴ ≡ ≡"], ans: 1, exp: "÷ = ∴+∴ = ≡ 이므로 ÷+÷ = ≡+≡ 입니다." },
           { eqs: [[["∴", "∴"], ["━"]], [["≡"], ["━"]], [["≡", "∴"], ["?"]]], opts: ["━ ━", "∴ ∴ ━", "━", "━ ∴"], ans: 3, exp: "≡ = ━ 이므로 양변에 ∴를 더하면 ≡+∴ = ━+∴ 입니다." },
-          // 세트 9 (⊕=2, ⤢=1, ✛=1, ≑=2)
           { eqs: [[["⊕"], ["⤢", "⤢"]], [["⊕"], ["✛", "✛"]], [["⤢"], ["?"]]], opts: ["✛ ⊕", "✛", "✛ ✛", "⊕ ✛ ✛"], ans: 1, exp: "⤢+⤢ = ⊕ = ✛+✛ 이므로 ⤢ = ✛ 입니다." },
           { eqs: [[["⊕"], ["⤢", "⤢"]], [["⤢", "⤢"], ["≑"]], [["⊕"], ["?"]]], opts: ["≑ ≑", "≑", "⤢ ≑", "⤢ ⤢ ≑"], ans: 1, exp: "⊕ = ⤢+⤢ = ≑ 이므로 ⊕ = ≑ 입니다." },
-          // 세트 10 (✌=1, 👌=2, 👍=3, 👎=3)
           { eqs: [[["✌", "✌"], ["👌"]], [["✌", "👌"], ["👍"]], [["👍", "👍"], ["?"]]], opts: ["✌ × 4개", "✌ × 5개", "✌×2 + 👌×2", "👌 × 4개"], ans: 2, exp: "✌=1, 👌=2, 👍=3입니다.\n👍+👍 = 6이며, ③ ✌×2(2) + 👌×2(4) = 6으로 일치합니다." },
           { eqs: [[["✌", "✌"], ["👌"]], [["👎"], ["✌", "✌", "✌"]], [["👎", "👌"], ["?"]]], opts: ["✌ × 1개", "✌ × 3개", "✌ × 5개", "✌ × 7개"], ans: 2, exp: "✌=1, 👌=2, 👎=3이므로 👎+👌 = 3 + 2 = 5, 즉 ✌ 5개입니다." }
         ];
         logicSym.forEach((s, i) => {
           list.push({
-            area: "logic", areaName: "02 추리능력", subcat: "기호 조건 추리", numInArea: i + 1, origin: "re",
-            question: "다음 <조건>을 보고 ?에 들어갈 기호로 알맞은 것을 고르시오.",
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
+            area: "logic", areaName: "02 추리능력", subcat: "기호 저울 추리", numInArea: i + 1, origin: "re",
+            question: "다음 <조건> 저울이 모두 수평일 때, ?에 들어갈 기호로 알맞은 것을 고르시오.",
             type: "equations", equations: s.eqs, options: s.opts, answer: s.ans, explanation: s.exp
           });
         });
 
-        // ---------- [2영역] 추리능력검사 21~30 (참/거짓/알 수 없음, 원문 수록 3지선다) ----------
+        // [2영역] 추리능력 21~30 (참/거짓/알 수 없음, 원문 수록)
         const logicTF = [
           [
             ["산을 정복하고자 하는 사람은 항상 도전정신과 끈기가 있다.", "도전정신과 끈기가 있는 사람은 공부를 잘한다."],
@@ -1590,6 +2026,7 @@
         ];
         logicTF.forEach((t, i) => {
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "logic", areaName: "02 추리능력", subcat: "참·거짓 판별", numInArea: 21 + i, origin: "orig",
             question: `[제시문 B] "${t[1]}"\n위 제시문 B는 참인가, 거짓인가, 알 수 없는가?`,
             type: "conditions", conditions: t[0],
@@ -1597,7 +2034,7 @@
           });
         });
 
-        // ---------- [2영역] 추리능력검사 31~40 (반드시 참인 명제, 원문 수록) ----------
+        // [2영역] 추리능력 31~40 (명제 추리, 원문 수록)
         const logicProp = [
           [
             ["수박을 사면 감자를 산다.", "귤을 사면 고구마를 사지 않는다.", "사과를 사면 배도 산다.", "배를 사면 수박과 귤 중 하나를 산다.", "고구마를 사지 않으면 감자를 산다."],
@@ -1652,13 +2089,14 @@
         ];
         logicProp.forEach((p, i) => {
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "logic", areaName: "02 추리능력", subcat: "명제 추리", numInArea: 31 + i, origin: "orig",
             question: "다음 명제가 모두 참일 때, 반드시 참인 명제를 고르시오.",
             type: "conditions", conditions: p[0], options: p[1], answer: p[2], explanation: p[3]
           });
         });
 
-        // ---------- [3영역] 지각능력검사 1~20 (동일 문자 위치 찾기, 5세트 × 4문항) ----------
+        // [3영역] 지각능력 1~20 (동일 문자·기호 위치 찾기)
         const percOrders = [
           [0, 1, 2, 3, 4, 5, 6, 7],
           [3, 0, 5, 2, 7, 1, 4, 6],
@@ -1672,13 +2110,11 @@
         for (let s = 0; s < 5; s++) {
           const order = percOrders[s];
           for (let k = 0; k < 4; k++) {
-            const pos0 = percTargets[s][k]; // 0~7
+            const pos0 = percTargets[s][k];
             const symIdx = order[pos0];
-            const ansPos = pos0 + 1; // 1~8번째
-            // 4개 보기 생성 (정답 포함 오름차순)
+            const ansPos = pos0 + 1;
             const cand = new Set([ansPos]);
-            const deltas = [-2, -1, 1, 2, 3, -3];
-            for (const d of deltas) {
+            for (const d of [-2, -1, 1, 2, 3, -3]) {
               if (cand.size >= 4) break;
               const v = ansPos + d;
               if (v >= 1 && v <= 8) cand.add(v);
@@ -1687,6 +2123,7 @@
             const ansIdx = sorted.indexOf(ansPos);
 
             list.push({
+              id: `Q${list.length + 1}`, globalNum: list.length + 1,
               area: "perc", areaName: "03 지각능력", subcat: "문자·기호 찾기", numInArea: s * 4 + k + 1, origin: "re",
               question: "제시된 기호와 동일한 기호가 <보기>의 왼쪽에서 몇 번째에 있는지 고르시오.",
               type: "percept-find", setIdx: s, order, targetSym: symIdx,
@@ -1696,7 +2133,7 @@
           }
         }
 
-        // ---------- [3영역] 지각능력검사 21~25 (회전만으로 같은 도형 고르기) ----------
+        // [3영역] 지각능력 21~25 (도형 회전 일치 찾기)
         const rotConfigs = [
           { shape: 0, targetRot: 0, ansSlot: 1, ansRot: 90, wrongRots: [0, 180, 270] },
           { shape: 1, targetRot: 0, ansSlot: 2, ansRot: 180, wrongRots: [90, 0, 270] },
@@ -1708,23 +2145,21 @@
           const optsSvg = [];
           let wIdx = 0;
           for (let j = 0; j < 4; j++) {
-            if (j === cfg.ansSlot) {
-              optsSvg.push(makeAsymShapeSVG(cfg.shape, cfg.ansRot, false));
-            } else {
-              optsSvg.push(makeAsymShapeSVG(cfg.shape, cfg.wrongRots[wIdx++], true));
-            }
+            if (j === cfg.ansSlot) optsSvg.push(makeAsymShapeSVG(cfg.shape, cfg.ansRot, false));
+            else optsSvg.push(makeAsymShapeSVG(cfg.shape, cfg.wrongRots[wIdx++], true));
           }
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "perc", areaName: "03 지각능력", subcat: "도형 회전", numInArea: 21 + i, origin: "re",
             question: "다음 중 제시된 도형과 같은 것을 고르시오.(단, 도형은 회전만 가능하다)",
             type: "percept-rot", targetSvg: makeAsymShapeSVG(cfg.shape, cfg.targetRot, false),
             svgOptions: optsSvg, options: ["①번 도형", "②번 도형", "③번 도형", "④번 도형"],
             answer: cfg.ansSlot,
-            explanation: `제시 도형을 시계 방향으로 ${cfg.ansRot}° 회전시키면 ${CIRCLES[cfg.ansSlot]}번 도형과 완전히 겹칩니다. 나머지 3개 보기는 좌우 반전(뒤집기)된 도형입니다.`
+            explanation: `제시 도형을 시계 방향으로 ${cfg.ansRot}° 회전시키면 ${CIRCLES[cfg.ansSlot]}번 도형과 완전히 겹칩니다. 나머지 3개 보기는 좌우 반전된 도형입니다.`
           });
         });
 
-        // ---------- [3영역] 지각능력검사 26~30 (나머지와 다른 도형 고르기) ----------
+        // [3영역] 지각능력 26~30 (나머지 도형과 다른 도형 찾기)
         const diffConfigs = [
           { shape: 0, diffSlot: 2, rots: [0, 90, 180, 270] },
           { shape: 1, diffSlot: 0, rots: [90, 0, 180, 270] },
@@ -1735,27 +2170,28 @@
         diffConfigs.forEach((cfg, i) => {
           const optsSvg = cfg.rots.map((r, j) => makeAsymShapeSVG(cfg.shape, r, j === cfg.diffSlot));
           list.push({
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
             area: "perc", areaName: "03 지각능력", subcat: "다른 도형 찾기", numInArea: 26 + i, origin: "re",
             question: "다음 4개의 도형 중 회전했을 때 나머지 셋과 다른 하나를 고르시오.",
             type: "percept-diff", svgOptions: optsSvg,
             options: ["①번 도형", "②번 도형", "③번 도형", "④번 도형"],
             answer: cfg.diffSlot,
-            explanation: `나머지 3개 도형은 동일한 도형을 90°/180°/270° 회전한 것이지만, ${CIRCLES[cfg.diffSlot]}번 도형만 좌우가 반전되어 있어 회전만으로 겹칠 수 없습니다.`
+            explanation: `나머지 3개 도형은 동일한 도형을 회전한 것이지만, ${CIRCLES[cfg.diffSlot]}번 도형만 좌우가 반전되어 있어 회전만으로 겹칠 수 없습니다.`
           });
         });
 
-        // ---------- [3영역] 지각능력검사 31~40 (3D 등각투영 블록 개수 세기, 단조감소 행렬) ----------
+        // [3영역] 지각능력 31~40 (3D 등각투영 쌓기나무 블록 개수 세기)
         const blockMatrices = [
-          [[3, 2, 1], [2, 2, 1], [1, 1, 1]],               // 14
-          [[3, 3, 2], [2, 2, 1], [2, 1, 1]],               // 17
-          [[4, 3, 2], [3, 2, 1], [2, 1, 1]],               // 19
-          [[4, 3, 2], [3, 3, 2], [2, 2, 1]],               // 22
-          [[4, 4, 2], [3, 3, 2], [2, 2, 2]],               // 24
-          [[3, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 1], [1, 1, 1, 0]], // 25
-          [[4, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 1], [2, 1, 1, 0]], // 27
-          [[4, 3, 3, 1], [3, 3, 2, 1], [2, 2, 2, 1], [2, 1, 1, 1]], // 31
-          [[4, 4, 3, 2], [3, 3, 2, 1], [3, 2, 2, 1], [2, 1, 1, 0]], // 33
-          [[4, 4, 3, 2], [4, 3, 2, 2], [3, 2, 2, 1], [2, 2, 1, 1]]  // 38
+          [[3, 2, 1], [2, 2, 1], [1, 1, 1]],
+          [[3, 3, 2], [2, 2, 1], [2, 1, 1]],
+          [[4, 3, 2], [3, 2, 1], [2, 1, 1]],
+          [[4, 3, 2], [3, 3, 2], [2, 2, 1]],
+          [[4, 4, 2], [3, 3, 2], [2, 2, 2]],
+          [[3, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 1], [1, 1, 1, 0]],
+          [[4, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 1], [2, 1, 1, 0]],
+          [[4, 3, 3, 1], [3, 3, 2, 1], [2, 2, 2, 1], [2, 1, 1, 1]],
+          [[4, 4, 3, 2], [3, 3, 2, 1], [3, 2, 2, 1], [2, 1, 1, 0]],
+          [[4, 4, 3, 2], [4, 3, 2, 2], [3, 2, 2, 1], [2, 2, 1, 1]]
         ];
         blockMatrices.forEach((mat, i) => {
           const total = mat.flat().reduce((a, b) => a + b, 0);
@@ -1767,11 +2203,10 @@
           }
           const ansSlot = (i + 1) % 4;
           const opts = [];
-          for (let j = 0; j < 4; j++) {
-            opts.push(`${total + (j - ansSlot)}개`);
-          }
+          for (let j = 0; j < 4; j++) opts.push(`${total + (j - ansSlot)}개`);
           list.push({
-            area: "perc", areaName: "03 지각능력", subcat: "블록 개수 세기", numInArea: 31 + i, origin: "re",
+            id: `Q${list.length + 1}`, globalNum: list.length + 1,
+            area: "perc", areaName: "03 지각능력", subcat: "쌓기나무 블록 세기", numInArea: 31 + i, origin: "re",
             question: "다음과 같은 모양을 만드는 데 사용된 블록의 개수를 고르시오.(단, 보이지 않는 곳의 블록은 있다고 가정한다)",
             type: "percept-blocks", blockSvg: makeIsoBlocksSVG(mat),
             options: opts, answer: ansSlot,
@@ -1783,117 +2218,293 @@
       }
 
       const ALL_QUESTIONS = buildAllQuestions(); // 정확히 120문항
+      const QUESTION_MAP = Object.fromEntries(ALL_QUESTIONS.map((q) => [q.id, q]));
 
       /* ===========================================================
-         3. 앱 상태 및 DOM 참조
+         3. 오답노트 localStorage 영구 관리
          =========================================================== */
-      let mode = "practice"; // "practice" | "exam"
-      let scope = "all";     // "all" | "math" | "logic" | "perc"
+      let notebookMap = loadNotebook();
+
+      function loadNotebook() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveNotebook() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notebookMap));
+        } catch (e) {}
+        updateNotebookBadge();
+      }
+
+      function updateNotebookBadge() {
+        const cnt = Object.keys(notebookMap).length;
+        $("btn-open-notebook").textContent = `📒 내 오답노트 (${cnt})`;
+      }
+
+      function upsertNotebookItem(qId, userChoice, forceAdd = true) {
+        if (notebookMap[qId]) {
+          notebookMap[qId].lastUserChoice = userChoice;
+          notebookMap[qId].updatedAt = Date.now();
+        } else if (forceAdd) {
+          notebookMap[qId] = {
+            qId,
+            lastUserChoice: userChoice,
+            memo: "",
+            mastered: false,
+            updatedAt: Date.now()
+          };
+        }
+        saveNotebook();
+      }
+
+      function toggleNotebookItem(qId, userChoice) {
+        if (notebookMap[qId]) {
+          delete notebookMap[qId];
+          saveNotebook();
+          showToast("오답노트에서 제외되었습니다.");
+          return false;
+        } else {
+          upsertNotebookItem(qId, userChoice, true);
+          showToast("📌 오답노트에 저장되었습니다!");
+          return true;
+        }
+      }
+
+      /* ===========================================================
+         4. 앱 실행 상태 관리
+         =========================================================== */
+      let selectedMode = "exam"; // "exam" | "practice" | "nb-quiz"
+      let practiceScope = "all"; // "all" | "math" | "logic" | "perc"
+      let practiceInstant = true;
+
       let activeQuestions = [];
       let currentIdx = 0;
       let userAnswers = [];
+
+      // 실전 모의고사 교시 상태
+      let currentPeriod = 0; // 0: 수리, 1: 추리, 2: 지각
+      let lockedPeriods = [false, false, false];
+      let periodRemainSec = [15 * 60, 20 * 60, 10 * 60];
+      let periodSpentSec = [0, 0, 0];
       let timerId = null;
-      let remainSec = 45 * 60;
-      let startTimeMs = 0;
-      let elapsedSec = 0;
+      let sessionStartMs = 0;
+      let totalElapsedSec = 0;
+
+      // 화면 추적 (오답노트에서 돌아갈 화면)
+      let currentScreenId = "start-screen";
+      let prevScreenBeforeNb = "start-screen";
 
       const $ = (id) => document.getElementById(id);
-      const startScreen = $("start-screen");
-      const quizScreen = $("quiz-screen");
-      const resultScreen = $("result-screen");
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._tid);
+        el._tid = setTimeout(() => el.classList.add("hidden"), 2000);
+      }
+
+      function showScreen(screenId) {
+        ["start-screen", "quiz-screen", "result-screen", "notebook-screen"].forEach((id) => {
+          $(id).classList.toggle("hidden", id !== screenId);
+        });
+        $("bottom-dock").classList.toggle("hidden", screenId !== "quiz-screen");
+        currentScreenId = screenId;
+        updateHeaderStatus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateHeaderStatus() {
+        const statusEl = $("header-status");
+        const subEl = $("header-sub");
+        if (currentScreenId === "start-screen") {
+          statusEl.textContent = "2023 GSAT 5급 모의고사";
+          subEl.textContent = "수리40 · 추리40 · 지각40 (총 120문항)";
+        } else if (currentScreenId === "quiz-screen") {
+          const answered = userAnswers.filter((v) => v !== null).length;
+          const modeLabel = selectedMode === "exam"
+            ? `${PERIODS[currentPeriod].label} 진행 중`
+            : (selectedMode === "nb-quiz" ? "오답노트 복습 퀴즈" : "연습 모드 진행 중");
+          statusEl.textContent = modeLabel;
+          subEl.textContent = `현재 ${currentIdx + 1}/${activeQuestions.length}번 · 풀이 완료 ${answered}문항`;
+        } else if (currentScreenId === "result-screen") {
+          statusEl.textContent = "채점 결과 리포트";
+          subEl.textContent = "정오표 확인 및 오답노트 생성";
+        } else if (currentScreenId === "notebook-screen") {
+          statusEl.textContent = "나만의 오답노트";
+          subEl.textContent = "실수 메모 · 다시 풀기 · HTML 저장";
+        }
+      }
 
       /* ===========================================================
-         4. 시작 화면 이벤트
+         5. 시작 화면 이벤트
          =========================================================== */
-      $("mode-practice").addEventListener("click", () => {
-        mode = "practice";
-        $("mode-practice").classList.add("active");
-        $("mode-exam").classList.remove("active");
-        $("scope-box").classList.remove("hidden");
-      });
-
       $("mode-exam").addEventListener("click", () => {
-        mode = "exam";
+        selectedMode = "exam";
         $("mode-exam").classList.add("active");
         $("mode-practice").classList.remove("active");
-        $("scope-box").classList.add("hidden");
+        $("exam-info-panel").classList.remove("hidden");
+        $("practice-info-panel").classList.add("hidden");
+      });
+
+      $("mode-practice").addEventListener("click", () => {
+        selectedMode = "practice";
+        $("mode-practice").classList.add("active");
+        $("mode-exam").classList.remove("active");
+        $("practice-info-panel").classList.remove("hidden");
+        $("exam-info-panel").classList.add("hidden");
       });
 
       document.querySelectorAll(".scope-chip").forEach((chip) => {
         chip.addEventListener("click", () => {
           document.querySelectorAll(".scope-chip").forEach((c) => c.classList.remove("active"));
           chip.classList.add("active");
-          scope = chip.dataset.scope;
+          practiceScope = chip.dataset.scope;
         });
       });
 
+      $("sw-instant").addEventListener("click", () => {
+        practiceInstant = true;
+        $("sw-instant").classList.add("active");
+        $("sw-batch").classList.remove("active");
+      });
+
+      $("sw-batch").addEventListener("click", () => {
+        practiceInstant = false;
+        $("sw-batch").classList.add("active");
+        $("sw-instant").classList.remove("active");
+      });
+
       $("btn-start").addEventListener("click", () => {
-        if (mode === "exam") {
-          startSession(ALL_QUESTIONS.slice());
+        if (selectedMode === "exam") {
+          startSession(ALL_QUESTIONS.slice(), "exam");
         } else {
-          const filtered = scope === "all" ? ALL_QUESTIONS.slice() : ALL_QUESTIONS.filter((q) => q.area === scope);
-          startSession(filtered);
+          const filtered = practiceScope === "all"
+            ? ALL_QUESTIONS.slice()
+            : ALL_QUESTIONS.filter((q) => q.area === practiceScope);
+          startSession(filtered, "practice");
         }
       });
 
       /* ===========================================================
-         5. 세션 시작 및 타이머
+         6. 세션 시작 & 교시별 독립 타이머 (실전 모의고사)
          =========================================================== */
-      function startSession(questions) {
+      function startSession(questions, modeType) {
+        selectedMode = modeType;
         activeQuestions = questions;
         currentIdx = 0;
         userAnswers = new Array(questions.length).fill(null);
-        startTimeMs = Date.now();
+        sessionStartMs = Date.now();
         clearInterval(timerId);
 
-        if (mode === "exam") {
-          remainSec = 45 * 60;
+        if (selectedMode === "exam") {
+          currentPeriod = 0;
+          lockedPeriods = [false, false, false];
+          periodRemainSec = [15 * 60, 20 * 60, 10 * 60];
+          periodSpentSec = [0, 0, 0];
+
           $("timer-pill").classList.remove("hidden");
-          $("btn-submit-top").classList.remove("hidden");
+          $("btn-next-period").classList.remove("hidden");
           $("exam-tabs").classList.remove("hidden");
-          updateTimerUI();
+          updateExamTimerUI();
+
           timerId = setInterval(() => {
-            remainSec--;
-            updateTimerUI();
-            if (remainSec <= 0) {
-              clearInterval(timerId);
-              finishSession();
+            if (currentScreenId !== "quiz-screen") return; // 오답노트 열람 중에는 일시정지
+            periodRemainSec[currentPeriod]--;
+            periodSpentSec[currentPeriod]++;
+            updateExamTimerUI();
+
+            if (periodRemainSec[currentPeriod] <= 0) {
+              advanceExamPeriod(true);
             }
           }, 1000);
         } else {
           $("timer-pill").classList.add("hidden");
-          $("btn-submit-top").classList.add("hidden");
+          $("btn-next-period").classList.add("hidden");
           $("exam-tabs").classList.add("hidden");
         }
 
-        showScreen(quizScreen);
+        showScreen("quiz-screen");
         renderCurrentQuestion();
       }
 
-      function updateTimerUI() {
-        const m = String(Math.floor(Math.max(0, remainSec) / 60)).padStart(2, "0");
-        const s = String(Math.max(0, remainSec) % 60).padStart(2, "0");
-        $("timer-pill").textContent = `${m}:${s}`;
+      function updateExamTimerUI() {
+        const secLeft = Math.max(0, periodRemainSec[currentPeriod]);
+        const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
+        const s = String(secLeft % 60).padStart(2, "0");
+        const pill = $("timer-pill");
+        pill.textContent = `${PERIODS[currentPeriod].short} ${m}:${s}`;
+
+        pill.classList.remove("warn-orange", "warn-red");
+        if (secLeft <= 60) pill.classList.add("warn-red");
+        else if (secLeft <= 180) pill.classList.add("warn-orange");
+
+        $("btn-next-period").textContent = currentPeriod < 2 ? "교시마감 →" : "시험종료";
       }
 
-      function showScreen(target) {
-        startScreen.classList.add("hidden");
-        quizScreen.classList.add("hidden");
-        resultScreen.classList.add("hidden");
-        target.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      function advanceExamPeriod(isTimeout) {
+        lockedPeriods[currentPeriod] = true;
+        if (currentPeriod < 2) {
+          const prevLabel = PERIODS[currentPeriod].label;
+          currentPeriod++;
+          currentIdx = PERIODS[currentPeriod].start;
+          updateExamTimerUI();
+          renderCurrentQuestion();
+          showToast(isTimeout
+            ? `⏰ ${prevLabel} 종료! ${PERIODS[currentPeriod].label}로 전환됩니다.`
+            : `✅ ${PERIODS[currentPeriod].label} 시작!`);
+        } else {
+          clearInterval(timerId);
+          showToast("⏰ 3교시 지각능력 종료! 자동 채점합니다.");
+          finishAndGrade();
+        }
       }
+
+      $("btn-next-period").addEventListener("click", () => {
+        const p = PERIODS[currentPeriod];
+        const msg = currentPeriod < 2
+          ? `${p.label}을(를) 마감하고 ${PERIODS[currentPeriod + 1].label}로 넘어갈까요?\n(마감된 교시는 다시 수정할 수 없습니다)`
+          : "마지막 3교시 지각능력을 종료하고 바로 채점할까요?";
+        showConfirm("교시 마감 확인", msg, () => advanceExamPeriod(false));
+      });
+
+      document.querySelectorAll(".exam-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const pIdx = Number(tab.dataset.period);
+          if (lockedPeriods[pIdx]) {
+            showToast("이미 시간이 종료되어 잠긴 교시입니다.");
+            return;
+          }
+          if (pIdx > currentPeriod) {
+            showToast(`현재 ${PERIODS[currentPeriod].label} 진행 중입니다. 교시마감 후 이동하세요.`);
+            return;
+          }
+          currentIdx = PERIODS[pIdx].start;
+          renderCurrentQuestion();
+        });
+      });
 
       /* ===========================================================
-         6. 문제 렌더링
+         7. 문제 렌더링
          =========================================================== */
       function renderCurrentQuestion() {
         const q = activeQuestions[currentIdx];
         const total = activeQuestions.length;
         const picked = userAnswers[currentIdx];
+        const answeredCnt = userAnswers.filter((v) => v !== null).length;
 
-        // 상단 바
-        $("area-badge").textContent = q.areaName;
+        // 상단 배지
+        if (selectedMode === "exam") {
+          $("area-badge").textContent = PERIODS[currentPeriod].label;
+        } else {
+          $("area-badge").textContent = q.areaName;
+        }
+
         const originBadge = $("origin-badge");
         if (q.origin === "orig") {
           originBadge.textContent = "원문 수록";
@@ -1903,21 +2514,29 @@
           originBadge.className = "badge badge-re";
         }
 
-        $("progress-num").textContent = `${currentIdx + 1} / ${total}`;
+        $("progress-num").textContent = `${currentIdx + 1} / ${total} (풀이 ${answeredCnt})`;
         $("progress-fill").style.width = `${Math.round(((currentIdx + 1) / total) * 100)}%`;
+        $("omr-mini-cnt").textContent = `${answeredCnt}/${total}`;
+        updateHeaderStatus();
 
-        // 실전 모드 영역 탭 활성화
-        if (mode === "exam") {
+        if (selectedMode === "exam") {
           document.querySelectorAll(".exam-tab").forEach((t) => {
-            t.classList.toggle("active", t.dataset.jump === q.area);
+            const pIdx = Number(t.dataset.period);
+            t.classList.toggle("active", pIdx === currentPeriod);
+            t.classList.toggle("locked", lockedPeriods[pIdx]);
           });
         }
 
-        $("q-subcat").textContent = q.subcat;
-        $("q-num-label").textContent = `${q.areaName.slice(3)} ${q.numInArea}번`;
+        // 문제 메타 & 오답노트 개별 담기 버튼
+        $("q-subcat").textContent = `${q.subcat} · ${q.areaName.slice(3)} ${q.numInArea}번`;
+        const isSaved = Boolean(notebookMap[q.id]);
+        const nbBtn = $("btn-toggle-nb");
+        nbBtn.textContent = isSaved ? "📌 오답노트 저장됨" : "📌 오답노트 담기";
+        nbBtn.classList.toggle("saved", isSaved);
+
         $("q-text").textContent = `${currentIdx + 1}. ${q.question}`;
 
-        // 추가 자료 렌더링
+        // 자료 영역
         const extra = $("q-extra");
         extra.innerHTML = "";
 
@@ -1926,9 +2545,9 @@
         } else if (q.type === "equations") {
           const rows = q.equations.map(([lhs, rhs]) => {
             const renderSide = (arr) => arr.map((t) => t === "?" ? `<span class="q-mark">?</span>` : `<span class="sym-chip">${t}</span>`).join("");
-            return `<div class="eq-row">${renderSide(lhs)}<span class="eq-sign">=</span>${renderSide(rhs)}</div>`;
+            return `<div class="eq-row"><span class="pan-box">${renderSide(lhs)}</span><span class="eq-sign">=</span><span class="pan-box">${renderSide(rhs)}</span></div>`;
           }).join("");
-          extra.innerHTML = `<div class="cond-box"><div class="cond-title">📌 주어진 조건</div><div class="eq-list">${rows}</div></div>`;
+          extra.innerHTML = `<div class="cond-box"><div class="cond-title">⚖️ 주어진 저울 조건</div><div class="eq-list">${rows}</div></div>`;
         } else if (q.type === "conditions") {
           extra.innerHTML = `<div class="cond-box"><div class="cond-title">📌 제시문 / 조건</div><ul class="cond-list">${q.conditions.map((c) => `<li>${c}</li>`).join("")}</ul></div>`;
         } else if (q.type === "table") {
@@ -1961,33 +2580,39 @@
         optWrap.className = isSvgOpts ? "options-grid-2" : "options-list";
         optWrap.innerHTML = "";
 
+        const showInstantFeedback = (selectedMode === "practice" && practiceInstant && picked !== null)
+          || (selectedMode === "nb-quiz" && picked !== null);
+
         q.options.forEach((optText, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "option-btn" + (isSvgOpts ? " svg-opt" : "");
 
-          if (isSvgOpts) {
-            btn.innerHTML = `<span class="opt-num">${CIRCLES[idx]}</span>${q.svgOptions[idx]}`;
-          } else {
-            btn.innerHTML = `<span class="opt-num">${CIRCLES[idx]}</span><span>${optText}</span>`;
-          }
+          if (isSvgOpts) btn.innerHTML = `<span class="opt-num">${CIRCLES[idx]}</span>${q.svgOptions[idx]}`;
+          else btn.innerHTML = `<span class="opt-num">${CIRCLES[idx]}</span><span>${optText}</span>`;
 
-          if (mode === "practice" && picked !== null) {
+          if (showInstantFeedback) {
             btn.disabled = true;
             if (idx === q.answer) btn.classList.add("is-correct");
             else if (idx === picked) btn.classList.add("is-wrong");
             else btn.classList.add("is-dimmed");
-          } else if (mode === "exam" && picked === idx) {
+          } else if (picked === idx) {
             btn.classList.add("is-selected");
           }
 
-          btn.addEventListener("click", () => onSelectOption(idx));
+          btn.addEventListener("click", () => {
+            userAnswers[currentIdx] = idx;
+            renderCurrentQuestion();
+            if ((selectedMode === "practice" && practiceInstant) || selectedMode === "nb-quiz") {
+              setTimeout(() => $("feedback-box").scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+            }
+          });
           optWrap.appendChild(btn);
         });
 
-        // 연습 모드 즉시 해설 표시
+        // 즉시 해설 박스
         const fbBox = $("feedback-box");
-        if (mode === "practice" && picked !== null) {
+        if (showInstantFeedback) {
           const isRight = picked === q.answer;
           $("fb-banner").className = "fb-banner " + (isRight ? "correct" : "wrong");
           $("fb-banner").textContent = isRight
@@ -1999,58 +2624,67 @@
           fbBox.classList.add("hidden");
         }
 
-        // 이전/다음 버튼 상태
-        $("btn-prev").disabled = currentIdx === 0;
-        $("btn-next").textContent = currentIdx === total - 1
-          ? (mode === "exam" ? "시험 제출 🏆" : "결과 보기 🏆")
-          : "다음 →";
+        // 하단 도크 버튼 상태
+        const minIdx = selectedMode === "exam" ? PERIODS[currentPeriod].start : 0;
+        const maxIdx = selectedMode === "exam" ? PERIODS[currentPeriod].end : total - 1;
+        $("btn-prev").disabled = currentIdx <= minIdx;
+        $("btn-next").disabled = currentIdx >= maxIdx;
       }
 
-      function onSelectOption(idx) {
-        userAnswers[currentIdx] = idx;
+      $("btn-toggle-nb").addEventListener("click", () => {
+        const q = activeQuestions[currentIdx];
+        toggleNotebookItem(q.id, userAnswers[currentIdx]);
         renderCurrentQuestion();
-        if (mode === "practice") {
-          setTimeout(() => $("feedback-box").scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
-        }
-      }
+      });
 
       /* ===========================================================
-         7. 네비게이션 / 탭 / OMR / 커스텀 모달
+         8. 하단 도크 & OMR & 채점하기 확인 모달
          =========================================================== */
       $("btn-prev").addEventListener("click", () => {
-        if (currentIdx > 0) { currentIdx--; renderCurrentQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        const minIdx = selectedMode === "exam" ? PERIODS[currentPeriod].start : 0;
+        if (currentIdx > minIdx) {
+          currentIdx--;
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       });
 
       $("btn-next").addEventListener("click", () => {
-        if (currentIdx < activeQuestions.length - 1) {
+        const maxIdx = selectedMode === "exam" ? PERIODS[currentPeriod].end : activeQuestions.length - 1;
+        if (currentIdx < maxIdx) {
           currentIdx++;
           renderCurrentQuestion();
           window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          if (mode === "exam") openSubmitConfirm();
-          else finishSession();
         }
       });
 
-      document.querySelectorAll(".exam-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const targetArea = tab.dataset.jump;
-          const idx = activeQuestions.findIndex((q) => q.area === targetArea);
-          if (idx !== -1) { currentIdx = idx; renderCurrentQuestion(); }
-        });
-      });
-
       $("btn-omr").addEventListener("click", () => {
+        const total = activeQuestions.length;
         const answeredCnt = userAnswers.filter((v) => v !== null).length;
-        $("omr-summary").textContent = `답안 입력 완료: ${answeredCnt} / ${activeQuestions.length}문항`;
+        const unansweredCnt = total - answeredCnt;
+        $("omr-summary").textContent = `총 ${total}문항 · 풀이 ${answeredCnt}개 · 미풀이 ${unansweredCnt}개`;
+
         const grid = $("omr-grid");
         grid.innerHTML = "";
         activeQuestions.forEach((q, idx) => {
           const cell = document.createElement("button");
           cell.type = "button";
-          cell.className = "omr-cell" + (idx === currentIdx ? " current" : (userAnswers[idx] !== null ? " answered" : ""));
-          cell.innerHTML = `<span>${idx + 1}</span><span style="font-size:11px;">${userAnswers[idx] !== null ? CIRCLES[userAnswers[idx]] : "-"}</span>`;
+          let isLocked = false;
+          if (selectedMode === "exam") {
+            const pOfQ = PERIODS.findIndex((p) => idx >= p.start && idx <= p.end);
+            isLocked = lockedPeriods[pOfQ] || pOfQ > currentPeriod;
+          }
+
+          cell.className = "omr-cell"
+            + (isLocked ? " locked" : "")
+            + (idx === currentIdx ? " current" : (userAnswers[idx] !== null ? " answered" : ""));
+          cell.innerHTML = `<span>${idx + 1}</span><span style="font-size:11px;">${userAnswers[idx] !== null ? CIRCLES[userAnswers[idx]] : "미풀이"}</span>`;
+
           cell.addEventListener("click", () => {
+            if (isLocked) {
+              showToast("현재 교시 문항만 이동할 수 있습니다.");
+              return;
+            }
             currentIdx = idx;
             $("omr-modal").classList.add("hidden");
             renderCurrentQuestion();
@@ -2063,164 +2697,491 @@
       $("btn-close-omr").addEventListener("click", () => $("omr-modal").classList.add("hidden"));
       $("omr-modal").addEventListener("click", (e) => { if (e.target === $("omr-modal")) $("omr-modal").classList.add("hidden"); });
 
-      let confirmCallback = null;
-      function showConfirm(title, msg, onOk) {
-        $("confirm-title").textContent = title;
-        $("confirm-msg").textContent = msg;
-        confirmCallback = onOk;
-        $("confirm-modal").classList.remove("hidden");
-      }
-      $("confirm-cancel").addEventListener("click", () => $("confirm-modal").classList.add("hidden"));
-      $("confirm-ok").addEventListener("click", () => {
-        $("confirm-modal").classList.add("hidden");
-        if (confirmCallback) confirmCallback();
+      // [✅ 채점하기] 버튼 클릭 -> 안내 모달 표시
+      $("btn-grade-now").addEventListener("click", () => {
+        const total = activeQuestions.length;
+        const answered = userAnswers.filter((v) => v !== null).length;
+        const unanswered = total - answered;
+
+        $("grade-modal-msg").textContent =
+          `총 문항 수: ${total}문항\n` +
+          `푼 문제 수: ${answered}문항\n` +
+          `풀지 못한(미응답) 문제 수: ${unanswered}문항\n\n` +
+          (unanswered > 0 ? "풀지 못한 문제는 오답으로 채점됩니다." : "모든 문제를 풀었습니다! 채점 결과를 확인할까요?");
+
+        $("btn-jump-unanswered").classList.toggle("hidden", unanswered === 0);
+        $("grade-modal").classList.remove("hidden");
       });
 
-      function openSubmitConfirm() {
-        const unanswered = userAnswers.filter((v) => v === null).length;
-        const msg = unanswered > 0
-          ? `아직 풀지 않은 문항이 ${unanswered}개 있습니다. 그래도 제출하고 채점할까요?`
-          : "모든 문항을 입력했습니다. 시험을 제출하고 채점할까요?";
-        showConfirm("시험 제출", msg, finishSession);
-      }
+      $("btn-grade-cancel").addEventListener("click", () => $("grade-modal").classList.add("hidden"));
+      $("btn-grade-confirm").addEventListener("click", () => {
+        $("grade-modal").classList.add("hidden");
+        finishAndGrade();
+      });
 
-      $("btn-submit-top").addEventListener("click", openSubmitConfirm);
-      $("btn-home-mid").addEventListener("click", () => {
-        showConfirm("처음으로 이동", "현재 풀이 중인 내용이 초기화됩니다. 홈으로 돌아갈까요?", () => {
-          clearInterval(timerId);
-          showScreen(startScreen);
-        });
+      $("btn-jump-unanswered").addEventListener("click", () => {
+        $("grade-modal").classList.add("hidden");
+        let startSearch = 0;
+        let endSearch = activeQuestions.length - 1;
+        if (selectedMode === "exam") {
+          startSearch = PERIODS[currentPeriod].start;
+          endSearch = PERIODS[currentPeriod].end;
+        }
+        let target = -1;
+        for (let i = startSearch; i <= endSearch; i++) {
+          if (userAnswers[i] === null) { target = i; break; }
+        }
+        if (target === -1) {
+          target = userAnswers.findIndex((v) => v === null);
+        }
+        if (target !== -1) {
+          if (selectedMode === "exam" && target > PERIODS[currentPeriod].end) {
+            showToast("현재 교시 문제는 모두 풀었습니다. '교시마감' 후 다음 교시로 이동하세요.");
+          } else {
+            currentIdx = target;
+            renderCurrentQuestion();
+            showToast(`${target + 1}번 미풀이 문항으로 이동했습니다.`);
+          }
+        }
       });
 
       /* ===========================================================
-         8. 채점 및 결과 화면
+         9. 채점 및 상세 결과 대시보드 렌더링
          =========================================================== */
-      let reviewFilter = "wrong";
+      let resultFilter = "all";
+      let lastGradedItems = []; // { q, userChoice, status: 'correct'|'wrong'|'unanswered' }
 
-      function finishSession() {
+      function finishAndGrade() {
         clearInterval(timerId);
-        elapsedSec = Math.max(1, Math.round((Date.now() - startTimeMs) / 1000));
+        totalElapsedSec = Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000));
 
         const total = activeQuestions.length;
-        let correct = 0;
+        let correctCnt = 0;
+        let wrongCnt = 0;
+        let unansCnt = 0;
+
         const areaStats = {
-          math: { name: "01 수리능력", total: 0, correct: 0 },
-          logic: { name: "02 추리능력", total: 0, correct: 0 },
-          perc: { name: "03 지각능력", total: 0, correct: 0 }
+          math: { name: "01 수리능력", c: 0, w: 0, u: 0, total: 0, pIdx: 0 },
+          logic: { name: "02 추리능력", c: 0, w: 0, u: 0, total: 0, pIdx: 1 },
+          perc: { name: "03 지각능력", c: 0, w: 0, u: 0, total: 0, pIdx: 2 }
         };
 
-        activeQuestions.forEach((q, idx) => {
-          areaStats[q.area].total++;
-          if (userAnswers[idx] === q.answer) {
-            correct++;
-            areaStats[q.area].correct++;
+        lastGradedItems = activeQuestions.map((q, idx) => {
+          const picked = userAnswers[idx];
+          const st = areaStats[q.area];
+          st.total++;
+          let status = "unanswered";
+          if (picked === null) {
+            unansCnt++;
+            st.u++;
+          } else if (picked === q.answer) {
+            correctCnt++;
+            st.c++;
+            status = "correct";
+          } else {
+            wrongCnt++;
+            st.w++;
+            status = "wrong";
           }
+          return { q, userChoice: picked, status };
         });
 
-        const score100 = Math.round((correct / total) * 100);
-        const min = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
-        const sec = String(elapsedSec % 60).padStart(2, "0");
+        const score100 = Math.round((correctCnt / total) * 100);
+        const min = String(Math.floor(totalElapsedSec / 60)).padStart(2, "0");
+        const sec = String(totalElapsedSec % 60).padStart(2, "0");
 
         $("res-score").textContent = `${score100}점`;
-        $("res-count").textContent = `${total}문항 중 ${correct}문항 정답`;
-        $("res-time").textContent = `소요 시간: ${min}분 ${sec}초`;
+        $("res-time").textContent = `총 소요 시간: ${min}분 ${sec}초 (${total}문항 기준)`;
+
+        $("m-correct-val").textContent = `${correctCnt}개`;
+        $("m-wrong-val").textContent = `${wrongCnt}개`;
+        $("m-unans-val").textContent = `${unansCnt}개`;
 
         let cheer = "";
         if (score100 >= 90) cheer = "압도적인 실력입니다! 🎉 실전 GSAT에서도 충분히 고득점을 받을 수 있어요!";
-        else if (score100 >= 75) cheer = "훌륭해요! 👏 합격권에 아주 가까워졌습니다. 오답만 꼼꼼히 복습해 보세요!";
-        else if (score100 >= 55) cheer = "잘하고 있어요! 💪 취약한 영역의 오답 노트를 한 번 더 돌려보면 점수가 쑥 오릅니다.";
-        else cheer = "끝까지 풀어낸 것만으로도 큰 성과예요! 🔥 해설을 보며 유형에 익숙해지면 금방 늘어요!";
+        else if (score100 >= 75) cheer = "훌륭해요! 👏 합격권에 아주 가까워졌습니다. 오답노트로 약점만 보완해 보세요!";
+        else if (score100 >= 55) cheer = "잘하고 있어요! 💪 틀린 문제와 안 푼 문제를 오답노트에 담아 복습하면 점수가 크게 오릅니다.";
+        else cheer = "끝까지 채점까지 완료한 것만으로도 큰 출발이에요! 🔥 오답노트로 하나씩 정복해 봅시다!";
         $("res-cheer").textContent = cheer;
 
-        // 영역별 막대그래프
-        const bars = $("area-bars");
-        bars.innerHTML = "";
+        // 영역별 세부 분석표 렌더링
+        const analysisWrap = $("area-analysis-list");
+        analysisWrap.innerHTML = "";
         Object.values(areaStats).forEach((st) => {
           if (st.total === 0) return;
-          const pct = Math.round((st.correct / st.total) * 100);
+          const pctC = (st.c / st.total) * 100;
+          const pctW = (st.w / st.total) * 100;
+          const pctU = (st.u / st.total) * 100;
+
+          let timeInfo = "";
+          if (selectedMode === "exam") {
+            const sp = periodSpentSec[st.pIdx];
+            const lm = PERIODS[st.pIdx].limitSec / 60;
+            const sm = String(Math.floor(sp / 60)).padStart(2, "0");
+            const ss = String(sp % 60).padStart(2, "0");
+            timeInfo = `<span style="font-size:12px; color:var(--primary);">소요 ${sm}:${ss} / ${lm}분</span>`;
+          }
+
           const div = document.createElement("div");
+          div.className = "area-stat-card";
           div.innerHTML = `
-            <div class="bar-item-top"><span>${st.name}</span><span>${st.correct}/${st.total} (${pct}%)</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="area-stat-top">
+              <span>${st.name} (${st.total}문항)</span>
+              ${timeInfo}
+            </div>
+            <div class="stack-bar">
+              <div class="stack-c" style="width:${pctC}%"></div>
+              <div class="stack-w" style="width:${pctW}%"></div>
+              <div class="stack-u" style="width:${pctU}%"></div>
+            </div>
+            <div class="area-stat-nums">
+              <span style="color:var(--correct);">🟢 맞춘 개수: ${st.c}개</span>
+              <span style="color:var(--wrong);">🔴 틀린 개수: ${st.w}개</span>
+              <span style="color:var(--unanswered);">⚪ 풀지 못함: ${st.u}개</span>
+            </div>
           `;
-          bars.appendChild(div);
+          analysisWrap.appendChild(div);
         });
 
-        // 오답 다시 풀기 버튼
-        const wrongCount = total - correct;
-        $("btn-retry-wrong").disabled = wrongCount === 0;
-        $("btn-retry-wrong").textContent = wrongCount > 0 ? `오답만 다시 풀기 (${wrongCount}문항)` : "모두 정답! 🎉";
+        // 버튼 상태 갱신
+        const needReviewCnt = wrongCnt + unansCnt;
+        $("btn-bulk-notebook").disabled = needReviewCnt === 0;
+        $("btn-bulk-notebook").textContent = needReviewCnt > 0
+          ? `📌 틀린 문제(${wrongCnt}) + 풀지 못함(${unansCnt}) 한 번에 오답노트 만들기`
+          : "🎉 모든 문제를 맞혔습니다!";
 
-        reviewFilter = wrongCount > 0 ? "wrong" : "all";
-        $("filter-wrong").classList.toggle("active", reviewFilter === "wrong");
-        $("filter-all").classList.toggle("active", reviewFilter === "all");
+        $("btn-retry-wrong").disabled = wrongCnt === 0;
+        $("btn-retry-wrong").textContent = wrongCnt > 0 ? `🔄 틀린 문제 다시 풀기 (${wrongCnt})` : "🔄 틀린 문제 없음";
+
+        resultFilter = "all";
+        document.querySelectorAll("[data-rfilter]").forEach((t) => t.classList.toggle("active", t.dataset.rfilter === "all"));
         renderReviewList();
-        showScreen(resultScreen);
+        showScreen("result-screen");
       }
 
       function renderReviewList() {
         const wrap = $("review-list");
         wrap.innerHTML = "";
-        let count = 0;
+        const filtered = lastGradedItems.filter((item) => resultFilter === "all" || item.status === resultFilter);
 
-        activeQuestions.forEach((q, idx) => {
-          const picked = userAnswers[idx];
-          const isRight = picked === q.answer;
-          if (reviewFilter === "wrong" && isRight) return;
-          count++;
+        if (filtered.length === 0) {
+          wrap.innerHTML = `<div style="text-align:center; padding:22px; color:var(--text-muted); font-weight:700;">해당 조건의 문항이 없습니다.</div>`;
+          return;
+        }
 
-          const item = document.createElement("div");
-          item.className = "review-item";
-          const pickedLabel = picked !== null ? `${CIRCLES[picked]} ${q.options[picked]}` : "미응답";
-          item.innerHTML = `
+        filtered.forEach((item) => {
+          const { q, userChoice, status } = item;
+          const dotClass = status === "correct" ? "o" : (status === "wrong" ? "x" : "u");
+          const dotText = status === "correct" ? "O" : (status === "wrong" ? "X" : "-");
+          const myAnsText = userChoice !== null ? `${CIRCLES[userChoice]} ${q.options[userChoice]}` : "풀지 못함(미응답)";
+          const isSaved = Boolean(notebookMap[q.id]);
+
+          const el = document.createElement("div");
+          el.className = "review-item";
+          el.innerHTML = `
             <button type="button" class="review-head">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <span class="ox ${isRight ? "o" : "x"}">${isRight ? "O" : "X"}</span>
+                <span class="status-dot ${dotClass}">${dotText}</span>
                 <div style="min-width:0;">
-                  <div style="font-size:15px; font-weight:800;">${idx + 1}번 · ${q.areaName.slice(3)} ${q.numInArea}번</div>
-                  <div style="font-size:12.5px; color:var(--text-muted);">${q.subcat} (${q.origin === "orig" ? "원문 수록" : "동형 재구성"})</div>
+                  <div style="font-size:15px; font-weight:800;">${q.globalNum}번 · ${q.areaName.slice(3)} ${q.numInArea}번</div>
+                  <div style="font-size:12.5px; color:var(--text-muted);">${q.subcat} · ${status === "correct" ? "정답" : (status === "wrong" ? "오답" : "미풀이")}</div>
                 </div>
               </div>
-              <span style="font-size:13px; color:var(--text-muted);">▼</span>
+              <span style="font-size:12.5px; color:var(--primary); font-weight:800;">해설 ▼</span>
             </button>
             <div class="review-body">
-              <div style="font-weight:700; margin-bottom:6px;">${q.question}${q.formula ? ` [ ${q.formula} ]` : ""}</div>
-              <div style="color:var(--correct); font-weight:700;">정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</div>
-              ${!isRight ? `<div style="color:var(--wrong); font-weight:700;">내 답: ${pickedLabel}</div>` : ""}
+              <div style="font-weight:800; margin-bottom:6px;">${q.question}${q.formula ? ` [ ${q.formula} ]` : ""}</div>
+              <div style="color:var(--correct); font-weight:800;">정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</div>
+              ${status !== "correct" ? `<div style="color:var(--wrong); font-weight:800;">내 답안: ${myAnsText}</div>` : ""}
               <div class="review-exp">${q.explanation}</div>
+              <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-sm ${isSaved ? "btn-warn" : "btn-secondary"} btn-row-nb">
+                  ${isSaved ? "📌 오답노트 저장됨 (해제)" : "📌 오답노트에 담기"}
+                </button>
+              </div>
             </div>
           `;
-          item.querySelector(".review-head").addEventListener("click", () => item.classList.toggle("open"));
-          wrap.appendChild(item);
+          el.querySelector(".review-head").addEventListener("click", () => el.classList.toggle("open"));
+          el.querySelector(".btn-row-nb").addEventListener("click", (e) => {
+            const saved = toggleNotebookItem(q.id, userChoice);
+            e.target.className = `btn btn-sm ${saved ? "btn-warn" : "btn-secondary"} btn-row-nb`;
+            e.target.textContent = saved ? "📌 오답노트 저장됨 (해제)" : "📌 오답노트에 담기";
+          });
+          wrap.appendChild(el);
         });
-
-        if (count === 0) {
-          wrap.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">오답 문항이 없습니다!</div>`;
-        }
       }
 
-      $("filter-wrong").addEventListener("click", () => {
-        reviewFilter = "wrong";
-        $("filter-wrong").classList.add("active");
-        $("filter-all").classList.remove("active");
-        renderReviewList();
+      document.querySelectorAll("[data-rfilter]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          resultFilter = tab.dataset.rfilter;
+          document.querySelectorAll("[data-rfilter]").forEach((t) => t.classList.toggle("active", t === tab));
+          renderReviewList();
+        });
       });
 
-      $("filter-all").addEventListener("click", () => {
-        reviewFilter = "all";
-        $("filter-all").classList.add("active");
-        $("filter-wrong").classList.remove("active");
+      // 원클릭 오답 + 미풀이 일괄 오답노트 생성
+      $("btn-bulk-notebook").addEventListener("click", () => {
+        const targets = lastGradedItems.filter((it) => it.status !== "correct");
+        if (targets.length === 0) return;
+        targets.forEach((it) => upsertNotebookItem(it.q.id, it.userChoice, true));
         renderReviewList();
+        showToast(`📒 ${targets.length}문항이 오답노트에 저장되었습니다!`);
+        openNotebookScreen();
       });
 
+      // 틀린 문제만 다시 풀기
       $("btn-retry-wrong").addEventListener("click", () => {
-        const wrongs = activeQuestions.filter((q, idx) => userAnswers[idx] !== q.answer);
+        const wrongs = lastGradedItems.filter((it) => it.status === "wrong").map((it) => it.q);
         if (wrongs.length === 0) return;
-        mode = "practice";
-        startSession(wrongs);
+        practiceInstant = true;
+        startSession(wrongs, "practice");
       });
 
-      $("btn-go-home").addEventListener("click", () => showScreen(startScreen));
+      $("btn-go-home").addEventListener("click", () => showScreen("start-screen"));
+
+      /* ===========================================================
+         10. 나만의 오답노트 화면 (필터, 메모, 이해완료, 재풀이, HTML 저장)
+         =========================================================== */
+      let nbAreaFilter = "all";
+      let nbStatusFilter = "all";
+
+      function openNotebookScreen() {
+        if (currentScreenId !== "notebook-screen") {
+          prevScreenBeforeNb = currentScreenId;
+        }
+        renderNotebookList();
+        showScreen("notebook-screen");
+      }
+
+      $("btn-open-notebook").addEventListener("click", () => {
+        if (currentScreenId === "notebook-screen") {
+          showScreen(prevScreenBeforeNb);
+        } else {
+          openNotebookScreen();
+        }
+      });
+
+      $("btn-nb-back").addEventListener("click", () => {
+        showScreen(prevScreenBeforeNb);
+        if (prevScreenBeforeNb === "quiz-screen") renderCurrentQuestion();
+      });
+
+      document.querySelectorAll("[data-nbarea]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          nbAreaFilter = tab.dataset.nbarea;
+          document.querySelectorAll("[data-nbarea]").forEach((t) => t.classList.toggle("active", t === tab));
+          renderNotebookList();
+        });
+      });
+
+      document.querySelectorAll("[data-nbstatus]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          nbStatusFilter = tab.dataset.nbstatus;
+          document.querySelectorAll("[data-nbstatus]").forEach((t) => t.classList.toggle("active", t === tab));
+          renderNotebookList();
+        });
+      });
+
+      function renderNotebookList() {
+        const entries = Object.values(notebookMap)
+          .map((entry) => ({ entry, q: QUESTION_MAP[entry.qId] }))
+          .filter((item) => Boolean(item.q))
+          .sort((a, b) => a.q.globalNum - b.q.globalNum);
+
+        $("nb-count-desc").textContent = `총 ${entries.length}문항 저장됨 · 이해 완료 ${entries.filter((e) => e.entry.mastered).length}문항`;
+
+        const filtered = entries.filter(({ entry, q }) => {
+          if (nbAreaFilter !== "all" && q.area !== nbAreaFilter) return false;
+          if (nbStatusFilter === "mastered" && !entry.mastered) return false;
+          if (nbStatusFilter === "unmastered" && entry.mastered) return false;
+          return true;
+        });
+
+        const listEl = $("nb-list");
+        listEl.innerHTML = "";
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="card" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+              <div style="font-size:32px; margin-bottom:8px;">📒</div>
+              <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px;">표시할 오답노트 문항이 없습니다</div>
+              <div style="font-size:13.5px;">문제를 풀고 채점한 뒤 오답노트에 추가해 보세요!</div>
+            </div>`;
+          return;
+        }
+
+        filtered.forEach(({ entry, q }) => {
+          const card = document.createElement("div");
+          card.className = "nb-card" + (entry.mastered ? " mastered" : "");
+
+          const myChoiceStr = (entry.lastUserChoice !== null && entry.lastUserChoice !== undefined)
+            ? `${CIRCLES[entry.lastUserChoice]} ${q.options[entry.lastUserChoice]}`
+            : "풀지 못함(미응답)";
+
+          let visualHTML = "";
+          if (q.type === "formula") {
+            visualHTML = `<div class="formula-box" style="font-size:18px; padding:12px;">${q.formula}</div>`;
+          } else if (q.type === "equations") {
+            visualHTML = `<div class="cond-box">${q.equations.map(([l, r]) => `<div style="text-align:center; font-weight:800; margin:3px 0;">${l.join(" ")} = ${r.join(" ")}</div>`).join("")}</div>`;
+          } else if (q.type === "conditions") {
+            visualHTML = `<div class="cond-box"><ul class="cond-list">${q.conditions.map((c) => `<li>${c}</li>`).join("")}</ul></div>`;
+          } else if (q.type === "table") {
+            visualHTML = `<div class="table-scroll"><table class="data-table"><thead><tr>${q.table.headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${q.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+          } else if (q.type === "percept-find") {
+            visualHTML = `<div class="svg-stage"><div class="symbol-strip">${q.order.map((si) => `<div class="symbol-cell">${makePerceptSymbolSVG(q.setIdx, si)}</div>`).join("")}</div><div class="target-symbol-box"><span>제시 기호</span>${makePerceptSymbolSVG(q.setIdx, q.targetSym)}</div></div>`;
+          } else if (q.type === "percept-rot") {
+            visualHTML = `<div class="svg-stage">${q.targetSvg}</div>`;
+          } else if (q.type === "percept-blocks") {
+            visualHTML = `<div class="svg-stage">${q.blockSvg}</div>`;
+          }
+
+          card.innerHTML = `
+            <div class="nb-card-top">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="badge badge-area">${q.areaName} ${q.numInArea}번</span>
+                <span style="font-size:12.5px; color:var(--text-muted); font-weight:700;">전체 ${q.globalNum}번 · ${q.subcat}</span>
+              </div>
+              <span class="badge ${entry.mastered ? "badge-orig" : "badge-re"}">${entry.mastered ? "✅ 이해 완료" : "🔥 복습 필요"}</span>
+            </div>
+
+            <div style="font-size:16.5px; font-weight:800; line-height:1.5;">${q.question}</div>
+            ${visualHTML}
+
+            <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px;">
+              <div style="color:var(--wrong); font-weight:800;">내 선택: ${myChoiceStr}</div>
+              <div style="color:var(--correct); font-weight:800; margin-top:2px;">실제 정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</div>
+            </div>
+
+            <div class="exp-card" style="padding:12px;">
+              <div class="exp-title">📖 단계별 해설</div>
+              <div class="exp-body" style="font-size:14.5px;">${q.explanation}</div>
+            </div>
+
+            <div>
+              <div class="nb-memo-label">✍️ 나만의 실수 메모 / 풀이 전략 (자동 저장)</div>
+              <textarea class="nb-memo-input" placeholder="예: 단위 환산(1MB=1,020KB) 주의하기, 대우 명제로 먼저 바꾸어 풀기...">${entry.memo || ""}</textarea>
+            </div>
+
+            <div class="nb-card-actions">
+              <button type="button" class="btn btn-sm ${entry.mastered ? "btn-secondary" : "btn-success"} btn-nb-master" style="min-height:44px; width:100%;">
+                ${entry.mastered ? "↩️ 복습 전으로 되돌리기" : "✅ 이해 완료 체크"}
+              </button>
+              <button type="button" class="btn btn-sm btn-danger btn-nb-del" style="min-height:44px; padding:0 14px;">삭제</button>
+            </div>
+          `;
+
+          const textarea = card.querySelector(".nb-memo-input");
+          textarea.addEventListener("input", () => {
+            notebookMap[q.id].memo = textarea.value;
+            saveNotebook();
+          });
+
+          card.querySelector(".btn-nb-master").addEventListener("click", () => {
+            notebookMap[q.id].mastered = !notebookMap[q.id].mastered;
+            saveNotebook();
+            renderNotebookList();
+          });
+
+          card.querySelector(".btn-nb-del").addEventListener("click", () => {
+            delete notebookMap[q.id];
+            saveNotebook();
+            renderNotebookList();
+            showToast("오답노트에서 삭제했습니다.");
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // 오답노트 문제만 다시 풀기
+      $("btn-nb-quiz").addEventListener("click", () => {
+        const entries = Object.values(notebookMap)
+          .map((e) => QUESTION_MAP[e.qId])
+          .filter(Boolean)
+          .sort((a, b) => a.globalNum - b.globalNum);
+
+        if (entries.length === 0) {
+          showToast("오답노트에 담긴 문제가 없습니다.");
+          return;
+        }
+        startSession(entries, "nb-quiz");
+      });
+
+      // 오프라인 HTML 파일로 저장 (Blob 다운로드)
+      $("btn-nb-export").addEventListener("click", () => {
+        const entries = Object.values(notebookMap)
+          .map((entry) => ({ entry, q: QUESTION_MAP[entry.qId] }))
+          .filter((it) => Boolean(it.q))
+          .sort((a, b) => a.q.globalNum - b.q.globalNum);
+
+        if (entries.length === 0) {
+          showToast("저장할 오답노트 문항이 없습니다.");
+          return;
+        }
+
+        const cardsHtml = entries.map(({ entry, q }) => {
+          const myStr = (entry.lastUserChoice !== null && entry.lastUserChoice !== undefined)
+            ? `${CIRCLES[entry.lastUserChoice]} ${q.options[entry.lastUserChoice]}`
+            : "미응답";
+          return `
+            <div style="border:1.5px solid #CBD5E1; border-radius:14px; padding:16px; margin-bottom:14px; page-break-inside:avoid;">
+              <div style="font-size:13px; font-weight:bold; color:#1D4ED8; margin-bottom:6px;">
+                [${q.areaName} ${q.numInArea}번 · ${q.subcat}] ${entry.mastered ? "✅ 이해 완료" : "🔥 복습 필요"}
+              </div>
+              <div style="font-size:16px; font-weight:bold; margin-bottom:8px;">${q.globalNum}. ${q.question}${q.formula ? ` [ ${q.formula} ]` : ""}</div>
+              <div style="font-size:14px; margin-bottom:8px;">
+                <span style="color:#DC2626; font-weight:bold;">내 답안: ${myStr}</span> &nbsp;|&nbsp;
+                <span style="color:#16A34A; font-weight:bold;">정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</span>
+              </div>
+              <div style="background:#F8FAFC; padding:10px; border-radius:8px; font-size:14px; white-space:pre-line; margin-bottom:8px;"><strong>해설:</strong>\n${q.explanation}</div>
+              ${entry.memo ? `<div style="background:#FFFBEB; border:1px solid #FDE68A; padding:10px; border-radius:8px; font-size:14px; white-space:pre-line;"><strong>✍️ 나만의 메모:</strong>\n${entry.memo}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        const docStr = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>GSAT 5급 나만의 오답노트</title></head><body style="font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#0F172A;line-height:1.6;"><h1 style="font-size:22px;border-bottom:2px solid #1D4ED8;padding-bottom:10px;">📒 2023 GSAT 5급 제1회 나만의 오답노트 (${entries.length}문항)</h1>${cardsHtml}</body></html>`;
+
+        const blob = new Blob([docStr], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `GSAT_5급_오답노트_${entries.length}문항.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("💾 오답노트 HTML 파일이 다운로드되었습니다!");
+      });
+
+      /* ===========================================================
+         11. 공통 확인 다이얼로그 & 홈 이동
+         =========================================================== */
+      let confirmOkFn = null;
+      function showConfirm(title, msg, onOk) {
+        $("confirm-title").textContent = title;
+        $("confirm-msg").textContent = msg;
+        confirmOkFn = onOk;
+        $("confirm-modal").classList.remove("hidden");
+      }
+      $("confirm-cancel").addEventListener("click", () => $("confirm-modal").classList.add("hidden"));
+      $("confirm-ok").addEventListener("click", () => {
+        $("confirm-modal").classList.add("hidden");
+        if (confirmOkFn) confirmOkFn();
+      });
+
+      $("btn-brand-home").addEventListener("click", () => {
+        if (currentScreenId === "quiz-screen") {
+          showConfirm("홈으로 이동", "현재 풀이 중인 시험을 중단하고 홈으로 돌아갈까요?", () => {
+            clearInterval(timerId);
+            showScreen("start-screen");
+          });
+        } else {
+          showScreen("start-screen");
+        }
+      });
+
+      // 초기 배지 동기화
+      updateNotebookBadge();
     })();
   </script>
 </body>
