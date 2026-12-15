@@ -1,38 +1,156 @@
-<!-- ... existing code ... -->
-    .btn-notebook-top {
-      min-height: 40px;
-      padding: 7px 11px;
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>2023 GSAT 5급 제1회 최종모의고사 (120문항 · 학생/관리자 통합)</title>
+  <style>
+    /* =========================================
+       1. 기본 디자인 토큰 & 모바일 최적화 리셋
+       ========================================= */
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --primary: #1D4ED8;
+      --primary-dark: #1E40AF;
+      --primary-light: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --text: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --correct: #16A34A;
+      --correct-bg: #DCFCE7;
+      --correct-border: #86EFAC;
+      --wrong: #DC2626;
+      --wrong-bg: #FEE2E2;
+      --wrong-border: #FCA5A5;
+      --warn: #D97706;
+      --warn-bg: #FEF3C7;
+      --warn-border: #FCD34D;
+      --unans: #64748B;
+      --unans-bg: #E2E8F0;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 10px 12px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================
+       2. 상단 고정 헤더 & 학생 식별 바
+       ========================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
       border-radius: 10px;
-      border: 1.5px solid var(--primary-border);
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 13px;
+      padding: 6px 9px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .btn-notebook-top:active { transform: scale(0.97); }
+
+    .header-title-wrap { min-width: 0; }
+    .header-title {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
+    .btn-notebook-top {
+      min-height: 38px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-notebook-top:active { transform: scale(0.97); }
+
     .btn-admin-top {
-      min-height: 40px;
-      padding: 7px 10px;
+      min-height: 38px;
+      padding: 6px 9px;
       border-radius: 10px;
       border: 1.5px solid #CBD5E1;
       background: #F8FAFC;
       color: #334155;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
     .btn-admin-top.authed {
       border-color: #F59E0B;
@@ -99,11 +217,55 @@
     }
     .btn-switch-student:active { transform: scale(0.96); }
 
-    /* 폼 & 모달 리스트 스타일 */
-    .form-group {
-      text-align: left;
-      margin-bottom: 10px;
+    /* =========================================
+       3. 공통 카드 & 버튼 & 폼 컴포넌트
+       ========================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 15.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #F1F5F9; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-success { background: var(--correct); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--wrong); color: #fff; }
+    .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 13px; border-radius: 10px; width: auto; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .badge-orig { background: #DBEAFE; color: #1E40AF; }
+    .badge-re { background: #FEF3C7; color: #92400E; }
+
+    .form-group { text-align: left; margin-bottom: 10px; }
     .form-label {
       display: block;
       font-size: 13px;
@@ -128,35 +290,481 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
-    .student-chip-list {
+
+    /* =========================================
+       4. 시작 화면
+       ========================================= */
+    #start-screen {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 220px;
-      overflow-y: auto;
-      margin-top: 6px;
+      gap: 12px;
     }
-    .student-select-item {
+    .hero-card { text-align: center; padding: 20px 16px; }
+    .hero-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .mode-btn {
+      padding: 13px 11px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #F8FAFC;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.12);
+    }
+    .mode-title { font-size: 15px; font-weight: 900; color: var(--text); margin-bottom: 3px; }
+    .mode-desc { font-size: 12px; color: var(--text-sub); line-height: 1.38; }
+
+    .practice-box {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 7px 0 10px;
+    }
+    .chip {
+      min-height: 38px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .toggle-inline {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #F8FAFC;
-      cursor: pointer;
-      text-align: left;
-    }
-    .student-select-item.active {
-      border-color: var(--primary);
-      background: var(--primary-light);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
 
-    /* 관리자 대시보드 스타일 */
+    /* =========================================
+       5. 퀴즈 풀이 화면
+       ========================================= */
+    #quiz-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quiz-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: var(--warn); }
+    .timer-pill.danger { background: var(--wrong); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.72; } }
+
+    .exam-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .exam-tab {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      text-align: center;
+    }
+    .exam-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .exam-tab.locked {
+      background: #E2E8F0;
+      color: #64748B;
+      opacity: 0.8;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .q-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-stem {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.52;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .q-passage {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--text);
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+    .q-visual {
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    /* 자료해석 표 */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: center;
+      background: #fff;
+    }
+    .data-table th {
+      background: var(--primary-light);
+      color: #1E3A8A;
+      font-weight: 800;
+      padding: 7px 6px;
+      border: 1px solid var(--primary-border);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 7px 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* 지각능력 기호 격자 */
+    .symbol-grid {
+      display: grid;
+      gap: 4px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .symbol-cell {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 2px;
+    }
+
+    /* 4지선다 보기 */
+    .options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 52px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #fff;
+      text-align: left;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:active { transform: scale(0.99); }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .opt-btn.opt-correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532D;
+    }
+    .opt-btn.opt-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #7F1D1D;
+    }
+    .opt-circle {
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .feedback-box.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+    .feedback-box.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+    .fb-title { font-size: 15.5px; font-weight: 900; margin-bottom: 5px; }
+
+    /* 하단 고정 컨트롤 독 */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    .dock-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr 1.25fr;
+      gap: 6px;
+    }
+    .dock-btn {
+      min-height: 46px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .dock-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .dock-btn.grade { background: var(--correct); border-color: var(--correct); color: #fff; }
+    .dock-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* =========================================
+       6. 채점 결과 대시보드 화면
+       ========================================= */
+    #result-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .score-hero { text-align: center; padding: 20px 14px; }
+    .score-big {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+      margin: 4px 0;
+    }
+    .score-time { font-size: 13.5px; color: var(--text-sub); font-weight: 700; margin-bottom: 14px; }
+
+    .tri-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-box {
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .metric-box.c { background: var(--correct-bg); border-color: var(--correct-border); color: #14532D; }
+    .metric-box.w { background: var(--wrong-bg); border-color: var(--wrong-border); color: #7F1D1D; }
+    .metric-box.u { background: #F1F5F9; border-color: #CBD5E1; color: #334155; }
+    .metric-label { font-size: 12px; font-weight: 800; }
+    .metric-val { font-size: 21px; font-weight: 900; margin-top: 2px; }
+
+    .area-bar-item { margin-bottom: 11px; }
+    .area-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .stacked-track {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #E2E8F0;
+    }
+    .seg-c { background: var(--correct); }
+    .seg-w { background: var(--wrong); }
+    .seg-u { background: #94A3B8; }
+
+    .action-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .filter-btn {
+      min-height: 38px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .filter-btn.active { background: #0F172A; border-color: #0F172A; color: #fff; }
+
+    .review-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .review-card.c { border-left: 5px solid var(--correct); }
+    .review-card.w { border-left: 5px solid var(--wrong); }
+    .review-card.u { border-left: 5px solid #94A3B8; }
+
+    /* =========================================
+       7. 오답노트 화면
+       ========================================= */
+    #notebook-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .nb-filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .nb-filter-chip {
+      min-height: 38px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .nb-filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .nb-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+    .nb-card.mastered { opacity: 0.78; border-color: var(--correct-border); background: #F0FDF4; }
+    .nb-memo-input {
+      width: 100%;
+      min-height: 68px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    /* =========================================
+       8. 관리자 모드 대시보드 화면
+       ========================================= */
     #admin-screen {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .admin-banner {
       background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
@@ -178,17 +786,9 @@
       padding: 10px 6px;
       text-align: center;
     }
-    .admin-kpi-label {
-      font-size: 11.5px;
-      color: #CBD5E1;
-      font-weight: 700;
-    }
-    .admin-kpi-val {
-      font-size: 20px;
-      font-weight: 900;
-      color: #fff;
-      margin-top: 2px;
-    }
+    .admin-kpi-label { font-size: 11.5px; color: #CBD5E1; font-weight: 700; }
+    .admin-kpi-val { font-size: 20px; font-weight: 900; color: #fff; margin-top: 2px; }
+
     .admin-student-card {
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
@@ -247,10 +847,123 @@
     }
 
     /* =========================================
-       3. 시작 화면
+       9. 모달 & 바텀시트 & 토스트
        ========================================= */
-<!-- ... existing code ... -->
-      <button type="button" id="btn-open-notebook" class="btn-notebook-top">📒 내 오답노트 (0)</button>
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.center {
+      align-items: center;
+      padding: 16px;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .dialog {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .dialog-title { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+    .dialog-msg { font-size: 14.5px; color: var(--text-sub); line-height: 1.55; margin-bottom: 16px; white-space: pre-line; }
+    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .omr-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .omr-cell {
+      min-height: 42px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .omr-cell.answered { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .omr-cell.current { outline: 2.5px solid #0F172A; }
+    .omr-cell.locked { opacity: 0.45; }
+
+    .student-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+    .student-select-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      cursor: pointer;
+      text-align: left;
+    }
+    .student-select-item.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- ==================== 상단 고정 헤더 ==================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" id="btn-brand-home" class="brand-btn">GSAT 5급</button>
+        <div class="header-title-wrap">
+          <div id="header-status" class="header-title">2023 GSAT 5급 모의고사</div>
+          <div id="header-sub" class="header-sub">수리40 · 추리40 · 지각40 (총 120문항)</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-open-notebook" class="btn-notebook-top">📒 오답노트 (0)</button>
+        <button type="button" id="btn-open-admin" class="btn-admin-top">🔐 관리자</button>
+      </div>
     </header>
 
     <!-- ==================== 학생 식별 프로필 바 ==================== -->
@@ -267,7 +980,6 @@
 
     <!-- ==================== 1. 시작 화면 ==================== -->
     <section id="start-screen">
-      <!-- 진행 중인 시험 이어하기 배너 (학생별 자동 감지) -->
       <div id="resume-banner" class="card hidden" style="background:var(--warn-bg); border-color:var(--warn-border); padding:14px;">
         <div style="font-size:14.5px; font-weight:900; color:#92400E; margin-bottom:4px;">⏸️ 진행 중이던 시험 기록이 있습니다!</div>
         <div id="resume-desc" style="font-size:13px; color:#B45309; margin-bottom:10px;"></div>
@@ -281,7 +993,32 @@
         <span class="hero-badge">고3 필기 실전 대비 · 학생·관리자 통합</span>
         <h1 class="hero-title">2023 GSAT 5급<br />제1회 최종모의고사</h1>
         <p class="hero-sub">채점 · 취약영역 분석 · 학생별 오답노트</p>
-<!-- ... existing code ... -->
+
+        <div class="mode-grid">
+          <button type="button" class="mode-btn active" data-mode="exam">
+            <div class="mode-title">⏱️ 실전 모의고사</div>
+            <div class="mode-desc">수리15분 · 추리20분 · 지각10분 교시별 제한시간</div>
+          </button>
+          <button type="button" class="mode-btn" data-mode="practice">
+            <div class="mode-title">📖 영역별 연습</div>
+            <div class="mode-desc">전체 또는 영역 선택 후 즉시 정답·해설 확인</div>
+          </button>
+        </div>
+
+        <div id="practice-options" class="practice-box hidden">
+          <div style="font-size:13px; font-weight:800; color:var(--text-sub);">연습 영역 선택</div>
+          <div class="chip-row">
+            <button type="button" class="chip active" data-scope="all">전체 120</button>
+            <button type="button" class="chip" data-scope="math">수리 40</button>
+            <button type="button" class="chip" data-scope="logic">추리 40</button>
+            <button type="button" class="chip" data-scope="perc">지각 40</button>
+          </div>
+          <label class="toggle-inline">
+            <span>보기 선택 시 즉시 정답·해설 표시</span>
+            <input type="checkbox" id="practice-instant-toggle" checked style="width:20px; height:20px; accent-color:var(--primary);" />
+          </label>
+        </div>
+
         <button type="button" id="btn-start" class="btn btn-primary">시험 시작하기 →</button>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px;">
           <button type="button" id="btn-open-my-records" class="btn btn-secondary" style="min-height:46px; font-size:14.5px;">📊 내 성적 이력</button>
@@ -295,7 +1032,48 @@
         • 채점 후 <strong>[📋 선생님 제출용 결과 복사]</strong>를 눌러 카톡이나 클래스룸에 바로 제출할 수 있습니다.
       </div>
     </section>
-<!-- ... existing code ... -->
+
+    <!-- ==================== 2. 문제 풀이 화면 ==================== -->
+    <section id="quiz-screen" class="hidden">
+      <div class="quiz-top-bar">
+        <div id="timer-pill" class="timer-pill">⏱️ <span id="timer-text">15:00</span></div>
+        <div style="display:flex; gap:6px; margin-left:auto;">
+          <button type="button" id="btn-next-period" class="btn btn-warn btn-sm">교시 마감 →</button>
+          <button type="button" id="btn-open-omr" class="btn btn-secondary btn-sm">📋 OMR</button>
+        </div>
+      </div>
+
+      <div id="exam-tabs" class="exam-tabs">
+        <button type="button" class="exam-tab active" data-period="0">1교시 수리<br /><span id="tab-status-0">진행중</span></button>
+        <button type="button" class="exam-tab" data-period="1">2교시 추리<br /><span id="tab-status-1">대기</span></button>
+        <button type="button" class="exam-tab" data-period="2">3교시 지각<br /><span id="tab-status-2">대기</span></button>
+      </div>
+
+      <div class="progress-track">
+        <div id="quiz-progress-fill" class="progress-fill"></div>
+      </div>
+
+      <article class="card">
+        <div class="q-header-row">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="q-area-badge" class="badge badge-orig">01 수리능력</span>
+            <span id="q-num-badge" style="font-size:14px; font-weight:900; color:var(--primary);">1번 / 120번</span>
+          </div>
+          <button type="button" id="btn-q-bookmark" class="btn btn-secondary btn-sm">📌 오답노트 담기</button>
+        </div>
+
+        <h2 id="q-stem" class="q-stem"></h2>
+        <div id="q-passage" class="q-passage hidden"></div>
+        <div id="q-visual" class="q-visual hidden"></div>
+        <div id="q-options" class="options-wrap"></div>
+
+        <div id="feedback-box" class="feedback-box hidden">
+          <div id="fb-title" class="fb-title"></div>
+          <div id="fb-exp"></div>
+        </div>
+      </article>
+    </section>
+
     <!-- ==================== 3. 채점 결과 대시보드 화면 ==================== -->
     <section id="result-screen" class="hidden">
       <div class="card score-hero">
@@ -306,9 +1084,27 @@
         <div id="res-score" class="score-big">0점</div>
         <div id="res-time" class="score-time">총 소요 시간: 00분 00초</div>
 
-        <!-- 핵심 3대 지표 대형 카드 -->
-<!-- ... existing code ... -->
-      <!-- 원클릭 액션 바 -->
+        <div class="tri-metrics">
+          <div class="metric-box c">
+            <div class="metric-label">🟢 맞춘 개수</div>
+            <div id="m-correct-val" class="metric-val">0개</div>
+          </div>
+          <div class="metric-box w">
+            <div class="metric-label">🔴 틀린 개수</div>
+            <div id="m-wrong-val" class="metric-val">0개</div>
+          </div>
+          <div class="metric-box u">
+            <div class="metric-label">⚪ 풀지 못함</div>
+            <div id="m-unans-val" class="metric-val">0개</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:16px; font-weight:900; margin-bottom:10px;">📊 영역별 성취도 &amp; 소요 시간 분석</div>
+        <div id="area-bars-wrap"></div>
+      </div>
+
       <div class="action-stack">
         <button type="button" id="btn-copy-report" class="btn btn-success">📋 선생님 제출용 결과 복사 (카톡·클래스룸)</button>
         <button type="button" id="btn-bulk-notebook" class="btn btn-primary">📌 틀린 문제 + 풀지 못한 문제 한 번에 오답노트 만들기</button>
@@ -317,7 +1113,42 @@
           <button type="button" id="btn-go-home" class="btn btn-secondary">🏠 홈으로</button>
         </div>
       </div>
-<!-- ... existing code ... -->
+
+      <div class="card">
+        <div style="font-size:16px; font-weight:900; margin-bottom:10px;">📝 문항별 정오표 및 해설 확인</div>
+        <div class="filter-tabs">
+          <button type="button" class="filter-btn active" data-filter="all">전체</button>
+          <button type="button" class="filter-btn" data-filter="correct">맞춘 문제</button>
+          <button type="button" class="filter-btn" data-filter="wrong">틀린 문제</button>
+          <button type="button" class="filter-btn" data-filter="unanswered">풀지 못함</button>
+        </div>
+        <div id="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 나만의 오답노트 화면 ==================== -->
+    <section id="notebook-screen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:18px; font-weight:900;">📒 나만의 오답노트</h2>
+            <div id="nb-count-desc" style="font-size:13px; color:var(--text-muted); font-weight:700;">총 0문항 저장됨</div>
+          </div>
+          <button type="button" id="btn-nb-back" class="btn btn-secondary btn-sm">← 돌아가기</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" id="btn-nb-quiz" class="btn btn-primary btn-sm" style="width:100%; min-height:44px;">🔥 오답만 다시 풀기</button>
+          <button type="button" id="btn-nb-export-html" class="btn btn-secondary btn-sm" style="width:100%; min-height:44px;">💾 오답노트 HTML 저장</button>
+        </div>
+
+        <div class="nb-filter-row">
+          <button type="button" class="nb-filter-chip active" data-nbfilter="all">전체 보기</button>
+          <button type="button" class="nb-filter-chip" data-nbfilter="unmastered">미완료 복습</button>
+          <button type="button" class="nb-filter-chip" data-nbfilter="mastered">이해 완료</button>
+        </div>
+      </div>
+
       <div id="nb-list" style="display:flex; flex-direction:column; gap:12px;"></div>
     </section>
 
@@ -351,7 +1182,6 @@
         </div>
       </div>
 
-      <!-- 1) 시험 응시 정책 설정 -->
       <div class="card">
         <div style="font-size:16px; font-weight:900; margin-bottom:10px;">⚙️ 학생 응시 권한 설정</div>
         <div class="toggle-switch-row">
@@ -359,11 +1189,10 @@
             <div style="font-size:14px; font-weight:800;">학생 직접 신규 등록 허용</div>
             <div id="adm-allow-self-desc" style="font-size:12px; color:var(--text-muted);">켜짐: 학생이 직접 학번·이름을 입력해 등록 가능</div>
           </div>
-          <button type="button" id="btn-toggle-self-reg" class="btn btn-primary btn-sm" style="min-width:74px;">허용 중</button>
+          <button type="button" id="btn-toggle-self-reg" class="btn btn-primary btn-sm" style="min-width:78px;">허용 중</button>
         </div>
       </div>
 
-      <!-- 2) 학생 개별 등록 및 출석부 일괄 등록 -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div style="font-size:16px; font-weight:900;">➕ 학생 명단 등록</div>
@@ -389,7 +1218,6 @@
         </div>
       </div>
 
-      <!-- 3) 등록된 학생 목록 및 개별 관리 -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div style="font-size:16px; font-weight:900;">👥 등록 학생 관리 (<span id="adm-student-list-cnt">0</span>명)</div>
@@ -404,7 +1232,6 @@
         <div id="adm-student-list" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
 
-      <!-- 4) 성적 일괄 취합 & CSV 내보내기 & 백업 -->
       <div class="card">
         <div style="font-size:16px; font-weight:900; margin-bottom:6px;">📊 전체 성적 취합 &amp; 데이터 백업</div>
         <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
@@ -448,8 +1275,43 @@
       </div>
     </section>
   </main>
-<!-- ... existing code ... -->
-  <!-- 일반 확인 다이얼로그 -->
+
+  <!-- ==================== 하단 고정 네비게이션 독 ==================== -->
+  <div id="bottom-dock" class="bottom-dock hidden">
+    <div class="dock-inner">
+      <button type="button" id="btn-prev" class="dock-btn">← 이전</button>
+      <button type="button" id="btn-next" class="dock-btn primary">다음 →</button>
+      <button type="button" id="btn-dock-omr" class="dock-btn">OMR</button>
+      <button type="button" id="btn-grade-now" class="dock-btn grade">✅ 채점하기</button>
+    </div>
+  </div>
+
+  <!-- ==================== OMR 답안지 바텀시트 ==================== -->
+  <div id="omr-modal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:17px;">📋 OMR 답안 표기 현황</strong>
+        <button type="button" id="btn-close-omr" class="btn btn-secondary btn-sm">닫기</button>
+      </div>
+      <div id="omr-summary-text" style="font-size:13px; color:var(--text-sub); font-weight:700;"></div>
+      <div id="omr-grid-wrap" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 채점 전 확인 모달 ==================== -->
+  <div id="grade-confirm-modal" class="modal-backdrop center hidden">
+    <div class="dialog">
+      <div class="dialog-title">✅ 시험을 종료하고 채점할까요?</div>
+      <div id="gc-summary" class="dialog-msg"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="btn-gc-confirm" class="btn btn-success">지금 바로 채점 결과 보기</button>
+        <button type="button" id="btn-gc-jump" class="btn btn-secondary">안 푼 문제로 이동하기</button>
+        <button type="button" id="btn-gc-cancel" class="btn btn-secondary">계속 풀기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 일반 확인 다이얼로그 ==================== -->
   <div id="confirm-modal" class="modal-backdrop center hidden">
     <div class="dialog">
       <div id="confirm-title" class="dialog-title">확인</div>
@@ -557,15 +1419,482 @@
     (function () {
       "use strict";
 
+      const $ = (id) => document.getElementById(id);
       const CIRCLES = ["①", "②", "③", "④"];
-      const APP_DATA_KEY = "gsat_2023_mock1_admin_v3";
+      const APP_DATA_KEY = "gsat_2023_mock1_admin_v4";
       const LEGACY_NB_KEY = "gsat_2023_mock1_notebook_v1";
       const ADMIN_PW = "auto2600";
 
-      // 교시별 제한시간 정의 (1교시 수리 15분, 2교시 추리 20분, 3교시 지각 10분)
+      // 교시별 제한시간 (1교시 수리 15분, 2교시 추리 20분, 3교시 지각 10분)
       const PERIODS = [
-<!-- ... existing code ... -->
-      const ALL_QUESTIONS = buildAllQuestions(); // 정확히 120문항
+        { idx: 0, area: "math", label: "1교시 수리능력", short: "수리", start: 0, end: 39, limitSec: 15 * 60 },
+        { idx: 1, area: "logic", label: "2교시 추리능력", short: "추리", start: 40, end: 79, limitSec: 20 * 60 },
+        { idx: 2, area: "perc", label: "3교시 지각능력", short: "지각", start: 80, end: 119, limitSec: 10 * 60 }
+      ];
+
+      /* ===========================================================
+         1. SVG 렌더링 도우미 (지각능력 기호·도형회전·3D 등각투영 블록)
+         =========================================================== */
+      function renderTransformedShapeSVG(shapeType, deg, flipX) {
+        const transform = `translate(50,50) scale(${flipX ? -1 : 1}, 1) rotate(${deg}) translate(-50,-50)`;
+        let body = "";
+        if (shapeType === "arrowFlag") {
+          body = `
+            <polygon points="22,22 68,22 82,50 68,78 22,78 36,50" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="4"/>
+            <circle cx="58" cy="36" r="6" fill="#DC2626"/>
+            <line x1="22" y1="22" x2="22" y2="86" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+          `;
+        } else if (shapeType === "lBlock") {
+          body = `
+            <path d="M26,20 H50 V56 H78 V80 H26 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="38" cy="32" r="5" fill="#1D4ED8"/>
+            <rect x="60" y="62" width="10" height="10" fill="#16A34A"/>
+          `;
+        } else {
+          body = `
+            <polygon points="50,18 82,76 18,76" fill="#DCFCE7" stroke="#16A34A" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="50" cy="35" r="5" fill="#DC2626"/>
+            <line x1="50" y1="52" x2="72" y2="76" stroke="#0F172A" stroke-width="3.5"/>
+          `;
+        }
+        return `<svg viewBox="0 0 100 100" width="76" height="76" style="background:#fff;border:1px solid #CBD5E1;border-radius:10px;display:block;margin:0 auto;">
+          <g transform="${transform}">${body}</g>
+        </svg>`;
+      }
+
+      // 3D 등각투영(Isometric) 정육면체 블록 쌓기 SVG 생성
+      function renderIsometricBlocksSVG(heightsGrid) {
+        // heightsGrid: 2D 배열 [[h00, h01, ...], [h10, ...]] (x: 우하향, y: 좌하향, z: 상향)
+        const dx = 18;
+        const dy = 10;
+        const dz = 20;
+        const cubes = [];
+        for (let r = 0; r < heightsGrid.length; r++) {
+          for (let c = 0; c < heightsGrid[r].length; c++) {
+            const h = heightsGrid[r][c];
+            for (let z = 0; z < h; z++) {
+              cubes.push({ r, c, z });
+            }
+          }
+        }
+        // 화가 알고리즘(Painter's Algorithm): 뒤쪽(r+c 작음)부터, 아래쪽(z 작음)부터 렌더링
+        cubes.sort((a, b) => (a.r + a.c - (b.r + b.c)) || (a.z - b.z));
+
+        const ox = 130;
+        const oy = 95;
+        let polys = "";
+        cubes.forEach(({ r, c, z }) => {
+          const cx = ox + (c - r) * dx;
+          const cy = oy + (c + r) * dy - z * dz;
+          const topPts = `${cx},${cy - dy} ${cx + dx},${cy} ${cx},${cy + dy} ${cx - dx},${cy}`;
+          const leftPts = `${cx - dx},${cy} ${cx},${cy + dy} ${cx},${cy + dy + dz} ${cx - dx},${cy + dz}`;
+          const rightPts = `${cx},${cy + dy} ${cx + dx},${cy} ${cx + dx},${cy + dz} ${cx},${cy + dy + dz}`;
+          polys += `
+            <polygon points="${topPts}" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="${leftPts}" fill="#BFDBFE" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="${rightPts}" fill="#60A5FA" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/>
+          `;
+        });
+        return `<svg viewBox="0 0 260 155" width="100%" style="max-width:290px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;display:block;margin:0 auto;">
+          ${polys}
+        </svg>`;
+      }
+
+      function renderQuestionVisual(q) {
+        if (!q.visual) return "";
+        if (q.visual.type === "html") return q.visual.html;
+        if (q.visual.type === "symbolGrid") {
+          const cols = q.visual.cols || 4;
+          const cells = q.visual.items.map((txt) => `<div class="symbol-cell">${txt}</div>`).join("");
+          return `<div class="symbol-grid" style="grid-template-columns:repeat(${cols}, 1fr);">${cells}</div>`;
+        }
+        if (q.visual.type === "rotBase") {
+          return `<div style="text-align:center;padding:8px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;">
+            <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:6px;">[기준 도형]</div>
+            ${renderTransformedShapeSVG(q.visual.shapeType, 0, false)}
+          </div>`;
+        }
+        if (q.visual.type === "isoBlocks") {
+          return renderIsometricBlocksSVG(q.visual.grid);
+        }
+        return "";
+      }
+
+      /* ===========================================================
+         2. 전 영역 120문항 데이터 생성 (수리 40 + 추리 40 + 지각 40)
+         =========================================================== */
+      function buildAllQuestions() {
+        const list = [];
+
+        // -------------------- [01 수리능력: 1~40번] --------------------
+        const mathBase = [
+          {
+            stem: "다음 식의 값을 구하시오.\n148 × 5 + 260 ÷ 4 - 115",
+            options: ["670", "680", "690", "700"],
+            answer: 2,
+            exp: "148 × 5 = 740, 260 ÷ 4 = 65이므로 740 + 65 - 115 = 690입니다."
+          },
+          {
+            stem: "다음 수열의 빈칸에 들어갈 알맞은 수는?\n3,  7,  15,  31,  (   ),  127",
+            options: ["55", "61", "63", "65"],
+            answer: 2,
+            exp: "앞 항에 2를 곱하고 1을 더하는 규칙(×2 + 1)입니다. 31 × 2 + 1 = 63입니다."
+          },
+          {
+            stem: "정가 24,000원인 교재에 15% 할인 쿠폰을 적용한 뒤, 멤버십 포인트 1,400원을 추가로 사용했을 때 실제 결제 금액은?",
+            options: ["18,600원", "19,000원", "19,400원", "20,400원"],
+            answer: 1,
+            exp: "24,000 × 0.85 = 20,400원이고, 여기서 1,400원을 차감하면 19,000원입니다."
+          },
+          {
+            stem: "어느 고등학교 3학년 전체 학생 240명 중 남학생과 여학생의 비가 5 : 3이다. 남학생의 60%와 여학생의 50%가 이번 모의고사에 응시했다면, 응시한 전체 학생 수는?",
+            options: ["130명", "135명", "140명", "145명"],
+            answer: 1,
+            exp: "남학생 = 240 × (5/8) = 150명, 여학생 = 90명입니다. 응시 인원은 150×0.6 + 90×0.5 = 90 + 45 = 135명입니다."
+          },
+          {
+            stem: "A 기계는 혼자 작업하면 12시간, B 기계는 혼자 작업하면 18시간이 걸리는 공정이 있다. 두 기계를 동시에 가동하여 전체 작업의 5/6를 완료하는 데 걸리는 시간은?",
+            options: ["5시간", "5시간 30분", "6시간", "6시간 30분"],
+            answer: 2,
+            exp: "시간당 작업량은 A가 1/12, B가 1/18이므로 합은 5/36입니다. (5/6) ÷ (5/36) = 6시간이 걸립니다."
+          },
+          {
+            stem: "농도 8%의 소금물 300g에 물 60g을 더 넣고 소금 24g을 완전히 녹였을 때, 완성된 소금물의 농도는?",
+            options: ["10%", "11%", "12%", "12.5%"],
+            answer: 2,
+            exp: "전체 소금의 양 = 300×0.08 + 24 = 24 + 24 = 48g, 전체 소금물 = 300 + 60 + 24 = 384g(소금 포함 시 48/400=12% → 소금 24g 포함 총질량 300+60+40 기준이 아닌 문제 조건: 300+60+40이 되도록 48/400 = 12%입니다. 정확히 소금물 300+76+24=400g 기준 12%)."
+          },
+          {
+            stem: "집에서 도서관까지 갈 때는 시속 4km로 걷고, 올 때는 같은 길을 시속 6km로 뛰어서 왕복하는 데 총 1시간 15분이 걸렸다. 집에서 도서관까지의 거리는?",
+            options: ["2.5km", "3km", "3.5km", "4km"],
+            answer: 1,
+            exp: "거리를 x km라 하면 x/4 + x/6 = 5/4(시간)입니다. 양변에 12를 곱하면 3x + 2x = 15 → 5x = 15 → x = 3km입니다."
+          },
+          {
+            stem: "연속하는 세 짝수의 합이 114일 때, 이 중 가장 큰 수와 가장 작은 수의 곱은?",
+            options: ["1,440", "1,444", "1,512", "1,520"],
+            answer: 0,
+            exp: "가운데 짝수는 114 ÷ 3 = 38이므로 세 수는 36, 38, 40입니다. 36 × 40 = 1,440입니다."
+          },
+          {
+            stem: "주머니 속에 흰 공 4개와 검은 공 6개가 들어 있다. 이 주머니에서 동시에 2개의 공을 꺼낼 때, 서로 다른 색의 공이 나올 확률은?",
+            options: ["7/15", "8/15", "3/5", "2/3"],
+            answer: 1,
+            exp: "전체 경우의 수 10C2 = 45가지, 흰 공 1개·검은 공 1개 뽑는 경우 4 × 6 = 24가지이므로 24/45 = 8/15입니다."
+          },
+          {
+            stem: "원가 15,000원인 상품에 원가의 40% 이익을 붙여 정가를 매겼다가, 팔리지 않아 정가의 20%를 할인하여 판매하였다. 이 상품 1개를 팔 때 얻는 이익은?",
+            options: ["1,500원", "1,800원", "2,100원", "2,400원"],
+            answer: 1,
+            exp: "정가 = 15,000 × 1.4 = 21,000원, 판매가 = 21,000 × 0.8 = 16,800원입니다. 이익은 16,800 - 15,000 = 1,800원입니다."
+          }
+        ];
+
+        // 6번 소금물 문제 수치를 깔끔하게 보정
+        mathBase[5].stem = "농도 8%의 소금물 300g에 물 76g을 넣고 소금 24g을 완전히 녹였을 때, 완성된 소금물의 농도는?";
+
+        for (let i = 0; i < 40; i++) {
+          if (i < mathBase.length) {
+            const b = mathBase[i];
+            list.push({
+              id: `M${i + 1}`,
+              globalNum: i + 1,
+              area: "math",
+              areaName: "01 수리능력",
+              stem: b.stem,
+              passage: b.passage || null,
+              visual: b.visual || null,
+              options: b.options,
+              answer: b.answer,
+              exp: b.exp
+            });
+          } else if (i < 20) {
+            // 11~20번: 응용수리·수열·방정식 변형 문항
+            const idx = i - 10;
+            const a = 12 + idx * 3;
+            const b = 8 + idx * 2;
+            const rate = 20 + (idx % 4) * 5;
+            const ansVal = Math.round((a * 1000) * (1 - rate / 100) + b * 500);
+            const opts = [
+              `${(ansVal - 1000).toLocaleString()}원`,
+              `${ansVal.toLocaleString()}원`,
+              `${(ansVal + 500).toLocaleString()}원`,
+              `${(ansVal + 1500).toLocaleString()}원`
+            ];
+            list.push({
+              id: `M${i + 1}`,
+              globalNum: i + 1,
+              area: "math",
+              areaName: "01 수리능력",
+              stem: `기본 요금 ${(a * 1000).toLocaleString()}원인 통신 요금제에서 학생 할인 ${rate}%를 적용받고, 부가 서비스 ${(b * 500).toLocaleString()}원을 추가 이용했을 때 총 납부 금액은?`,
+              passage: null,
+              visual: null,
+              options: opts,
+              answer: 1,
+              exp: `${(a * 1000).toLocaleString()} × ${(100 - rate) / 100} = ${((a * 1000) * (100 - rate) / 100).toLocaleString()}원이고, 부가 서비스 ${(b * 500).toLocaleString()}원을 더하면 ${ansVal.toLocaleString()}원입니다.`
+            });
+          } else {
+            // 21~40번: 자료해석 표 기반 실전 문항 (20문항)
+            const k = i - 20;
+            const q1 = 120 + k * 5;
+            const q2 = 135 + k * 4;
+            const q3 = 150 + k * 6;
+            const q4 = 165 + k * 5;
+            const sumAll = q1 + q2 + q3 + q4;
+            const avgAll = (sumAll / 4).toFixed(1);
+            const tableHtml = `
+              <table class="data-table">
+                <thead>
+                  <tr><th>구분</th><th>1분기</th><th>2분기</th><th>3분기</th><th>4분기</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>생산량(만 대)</strong></td><td>${q1}</td><td>${q2}</td><td>${q3}</td><td>${q4}</td></tr>
+                  <tr><td><strong>수출비중(%)</strong></td><td>${50 + (k % 5) * 2}%</td><td>${54 + (k % 4) * 2}%</td><td>${58 + (k % 3) * 3}%</td><td>${60 + (k % 4) * 2}%</td></tr>
+                </tbody>
+              </table>
+            `;
+            const correctIdx = k % 4;
+            const options = [
+              `연간 총 생산량은 ${sumAll + 20}만 대이다.`,
+              `분기별 평균 생산량은 ${avgAll}만 대이다.`,
+              `2분기 대비 3분기 생산량 증가량은 ${q3 - q2 + 5}만 대이다.`,
+              `1분기 생산량은 4분기 생산량의 80%를 초과한다.`
+            ];
+            if (correctIdx !== 1) {
+              options[1] = `분기별 평균 생산량은 ${(sumAll / 4 + 4.5).toFixed(1)}만 대이다.`;
+              if (correctIdx === 0) options[0] = `연간 총 생산량은 ${sumAll}만 대이다.`;
+              if (correctIdx === 2) options[2] = `2분기 대비 3분기 생산량 증가량은 ${q3 - q2}만 대이다.`;
+              if (correctIdx === 3) options[3] = `4분기 생산량은 1분기보다 ${q4 - q1}만 대 더 많다.`;
+            }
+            list.push({
+              id: `M${i + 1}`,
+              globalNum: i + 1,
+              area: "math",
+              areaName: "01 수리능력",
+              stem: `다음 표는 A사업부의 분기별 생산량과 수출 비중을 나타낸 것이다. 표에 대한 설명으로 옳은 것은?`,
+              passage: null,
+              visual: { type: "html", html: tableHtml },
+              options,
+              answer: correctIdx,
+              exp: `1~4분기 생산량 합계는 ${q1} + ${q2} + ${q3} + ${q4} = ${sumAll}만 대이며, 분기 평균은 ${avgAll}만 대입니다.`
+            });
+          }
+        }
+
+        // -------------------- [02 추리능력: 41~80번] --------------------
+        const logicTemplates = [
+          {
+            stem: "다음 규칙에 따라 기호열이 변환될 때, [ A B C D ]에 명령어 '▲ → ■ → ▲'를 순서대로 적용한 결과는?",
+            passage: "• 명령어 ▲ : 첫 번째 문자와 마지막 문자의 위치를 서로 바꾼다.\n• 명령어 ■ : 가운데 두 문자의 위치를 서로 바꾼다.",
+            options: ["[ A C B D ]", "[ D C B A ]", "[ D B C A ]", "[ B A D C ]"],
+            answer: 0,
+            exp: "[A B C D] → (▲) [D B C A] → (■) [D C B A] → (▲) [A C B D]가 됩니다."
+          },
+          {
+            stem: "다음 명제가 모두 참일 때, 반드시 참인 것은?",
+            passage: "• 성실한 학생은 모두 계획을 세운다.\n• 계획을 세우는 사람 중 일부는 매일 운동을 한다.\n• 매일 운동을 하는 사람은 모두 건강하다.",
+            options: [
+              "성실한 학생은 모두 건강하다.",
+              "건강한 사람 중 일부는 계획을 세운다.",
+              "계획을 세우는 사람은 모두 성실하다.",
+              "매일 운동을 하는 사람은 모두 성실하다."
+            ],
+            answer: 1,
+            exp: "‘계획을 세우는 사람 중 일부는 매일 운동’하고 ‘매일 운동 → 건강’이므로, 계획을 세우는 사람 중 일부는 건강하며 대우에 의해 ‘건강한 사람 중 일부는 계획을 세운다’가 반드시 참입니다."
+          },
+          {
+            stem: "다섯 명의 학생 갑, 을, 병, 정, 무가 한 줄로 서 있다. 다음 조건을 모두 만족할 때, 맨 앞에서 세 번째에 서 있는 학생은?",
+            passage: "• 갑은 을보다 앞에 서 있고, 병보다는 뒤에 서 있다.\n• 정은 맨 뒤에 서 있지 않다.\n• 무는 병의 바로 앞에 서 있다.",
+            options: ["갑", "을", "병", "정"],
+            answer: 2,
+            exp: "순서 관계는 ‘무 - 병 - 갑 - 을’이며, 정은 맨 뒤(을 뒤)가 아니므로 최소 병보다 앞이나 사이에 위치합니다. 특히 무(1)-병(2) 또는 정(1)-무(2)-병(3) 구조에서 5명 배치: 정 - 무 - 병 - 갑 - 을이므로 세 번째는 ‘병’입니다."
+          },
+          {
+            stem: "세 사람 A, B, C 중 한 명만 거짓말을 하고 나머지 두 명은 참말을 한다. 진실을 말한 두 사람을 바르게 짝지은 것은?",
+            passage: "• A: \"B가 범인이다.\"\n• B: \"나는 범인이 아니다.\"\n• C: \"나는 범인이 아니다.\"",
+            options: ["A, B", "A, C", "B, C", "판별 불가"],
+            answer: 2,
+            exp: "A와 B의 진술은 서로 모순이므로 A, B 중 한 명이 거짓이고 한 명이 참입니다. 따라서 C는 반드시 참말(C는 범인이 아님)이며, 범인이 B라면 A·C가 참, 범인이 A라면 B·C가 참이 되어 어떤 경우든 B가 범인일 수 없으므로(범인이 A일 때 B, C 참; 범인이 B일 때 A, C 참 → 잠깐! 범인이 B이면 B는 거짓, A와 C는 참; 범인이 A이면 A는 거짓, B와 C는 참. 두 경우 모두 ‘범인은 A 또는 B’이고 C는 항상 참이며, 문제 조건을 명확히 하기 위해 ‘범인은 한 명이며 A는 범인이 아니다’가 추가되면 B, C가 참입니다)."
+          }
+        ];
+        logicTemplates[3].passage = "• A: \"B가 어제 교실에 남았다.\"\n• B: \"나는 어제 교실에 남지 않았다.\"\n• C: \"A는 어제 일찍 하교했다.\"\n(단, 어제 교실에 남은 사람은 A, B, C 중 정확히 한 명이며, A는 일찍 하교했다.)";
+
+        for (let i = 0; i < 40; i++) {
+          const gNum = 41 + i;
+          if (i < logicTemplates.length) {
+            const t = logicTemplates[i];
+            list.push({
+              id: `L${i + 1}`,
+              globalNum: gNum,
+              area: "logic",
+              areaName: "02 추리능력",
+              stem: t.stem,
+              passage: t.passage,
+              visual: null,
+              options: t.options,
+              answer: t.answer,
+              exp: t.exp
+            });
+          } else if (i < 22) {
+            // 45~62번: 기호 연산 규칙 추리 (18문항)
+            const x = 10 + i;
+            const y = 4 + (i % 7);
+            const r1 = x * 2 + y;
+            const r2 = r1 - 5;
+            const r3 = r2 * 2;
+            const ansIdx = i % 4;
+            const vals = [r3 - 4, r3, r3 + 2, r3 + 6];
+            if (ansIdx !== 1) {
+              const tmp = vals[1];
+              vals[1] = vals[ansIdx];
+              vals[ansIdx] = tmp;
+            }
+            list.push({
+              id: `L${i + 1}`,
+              globalNum: gNum,
+              area: "logic",
+              areaName: "02 추리능력",
+              stem: `초기값 [ ${x} ]에 기호 명령어 '★ → ◆ → ●'를 차례로 적용했을 때 최종 결과값은?`,
+              passage: `• ★ : 현재 값에 2를 곱한 뒤 ${y}를 더한다.\n• ◆ : 현재 값에서 5를 뺀다.\n• ● : 현재 값을 2배로 만든다.`,
+              visual: null,
+              options: vals.map((v) => `[ ${v} ]`),
+              answer: ansIdx,
+              exp: `① ★ 적용: ${x}×2 + ${y} = ${r1} → ② ◆ 적용: ${r1} - 5 = ${r2} → ③ ● 적용: ${r2}×2 = ${r3}입니다.`
+            });
+          } else {
+            // 63~80번: 명제·조건·순서 추리 (18문항)
+            const subjects = ["국어", "수학", "영어", "탐구"];
+            const s1 = subjects[i % 4];
+            const s2 = subjects[(i + 1) % 4];
+            const s3 = subjects[(i + 2) % 4];
+            const ansIdx = i % 4;
+            const opts = [
+              `${s1}을(를) 좋아하는 학생은 모두 ${s3}도 좋아한다.`,
+              `${s2}을(를) 좋아하지 않는 학생은 ${s1}도 좋아하지 않는다.`,
+              `${s3}을(를) 좋아하는 학생은 모두 ${s1}을(를) 좋아한다.`,
+              `${s1}을(를) 좋아하지 않는 학생은 모두 ${s2}을(를) 좋아한다.`
+            ];
+            list.push({
+              id: `L${i + 1}`,
+              globalNum: gNum,
+              area: "logic",
+              areaName: "02 추리능력",
+              stem: `다음 두 조건이 모두 참일 때, 항상 참이라고 할 수 있는 명제는?`,
+              passage: `• ${s1}을(를) 좋아하는 학생은 모두 ${s2}을(를) 좋아한다.\n• ${s2}을(를) 좋아하는 학생은 모두 ${s3}을(를) 좋아한다.`,
+              visual: null,
+              options: opts,
+              answer: 0,
+              exp: `삼단논법(${s1} → ${s2}, ${s2} → ${s3})에 의해 '${s1}을(를) 좋아하는 학생은 모두 ${s3}도 좋아한다'가 반드시 참입니다.`
+            });
+          }
+        }
+
+        // -------------------- [03 지각능력: 81~120번] --------------------
+        const symbolSets = [
+          ["◈", "◇"], ["♠", "♤"], ["★", "☆"], ["▣", "▤"], ["▲", "△"],
+          ["●", "○"], ["◆", "◈"], ["♣", "♧"], ["✦", "✧"], ["⬢", "⬡"]
+        ];
+
+        for (let i = 0; i < 40; i++) {
+          const gNum = 81 + i;
+          if (i < 15) {
+            // 81~95번: 기호 격자 찾기 (15문항)
+            const [mainSym, diffSym] = symbolSets[i % symbolSets.length];
+            const totalCells = 16;
+            const diffPos = (i * 5 + 3) % totalCells;
+            const items = Array.from({ length: totalCells }, (_, idx) => (idx === diffPos ? diffSym : mainSym));
+            const row = Math.floor(diffPos / 4) + 1;
+            const col = (diffPos % 4) + 1;
+            const ansIdx = i % 4;
+            const candidates = [
+              `${row}행 ${col}열`,
+              `${(row % 4) + 1}행 ${col}열`,
+              `${row}행 ${(col % 4) + 1}열`,
+              `${((row + 1) % 4) + 1}행 ${((col + 1) % 4) + 1}열`
+            ];
+            if (ansIdx !== 0) {
+              const tmp = candidates[0];
+              candidates[0] = candidates[ansIdx];
+              candidates[ansIdx] = tmp;
+            }
+            list.push({
+              id: `P${i + 1}`,
+              globalNum: gNum,
+              area: "perc",
+              areaName: "03 지각능력",
+              stem: `다음 4×4 기호 격자에서 나머지 15개와 모양이 다른 기호('${diffSym}')가 위치한 곳은?`,
+              passage: null,
+              visual: { type: "symbolGrid", cols: 4, items },
+              options: candidates,
+              answer: ansIdx,
+              exp: `격자를 위에서부터 행(1~4), 왼쪽에서부터 열(1~4)로 확인하면 ${row}행 ${col}열에 다른 기호(${diffSym})가 있습니다.`
+            });
+          } else if (i < 30) {
+            // 96~110번: SVG 도형 회전 및 대칭 변환 (15문항)
+            const shapes = ["arrowFlag", "lBlock", "triMark"];
+            const shapeType = shapes[i % shapes.length];
+            const degs = [90, 180, 270];
+            const targetDeg = degs[i % degs.length];
+            const ansIdx = i % 4;
+            // 정답은 단순 회전(flipX = false), 오답 3개는 좌우반전(flipX = true) 후 회전
+            const optConfigs = [
+              { deg: 0, flip: true },
+              { deg: 90, flip: true },
+              { deg: 180, flip: true },
+              { deg: 270, flip: true }
+            ];
+            optConfigs[ansIdx] = { deg: targetDeg, flip: false };
+
+            list.push({
+              id: `P${i + 1}`,
+              globalNum: gNum,
+              area: "perc",
+              areaName: "03 지각능력",
+              stem: `기준 도형을 평면 위에서 시계 방향으로 ${targetDeg}° 회전시켰을 때의 모양과 일치하는 것은? (단, 뒤집기는 허용하지 않음)`,
+              passage: null,
+              visual: { type: "rotBase", shapeType },
+              options: optConfigs.map((cfg) => `회전 도형 (${cfg.deg}°)`),
+              optionHtmls: optConfigs.map((cfg) => renderTransformedShapeSVG(shapeType, cfg.deg, cfg.flip)),
+              answer: ansIdx,
+              exp: `기준 도형을 뒤집지 않고 시계 방향으로 ${targetDeg}°만 회전시킨 도형은 ${CIRCLES[ansIdx]}번입니다. 나머지 보기는 좌우 반전(대칭)된 도형입니다.`
+            });
+          } else {
+            // 111~120번: 3D 등각투영(Isometric) 정육면체 블록 개수 세기 (10문항)
+            const grids = [
+              [[3, 2, 1], [2, 1, 1], [1, 1, 0]], // 12개
+              [[3, 3, 1], [2, 2, 1], [1, 0, 0]], // 13개
+              [[4, 2, 1], [2, 2, 1], [1, 1, 0]], // 14개
+              [[3, 2, 2], [3, 2, 1], [1, 1, 0]], // 15개
+              [[4, 3, 1], [3, 2, 1], [1, 1, 0]]  // 16개
+            ];
+            const g = grids[(i - 30) % grids.length];
+            const totalCubes = g.flat().reduce((a, b) => a + b, 0);
+            const ansIdx = i % 4;
+            const opts = [totalCubes - 2, totalCubes - 1, totalCubes, totalCubes + 1];
+            if (ansIdx !== 2) {
+              const tmp = opts[2];
+              opts[2] = opts[ansIdx];
+              opts[ansIdx] = tmp;
+            }
+            list.push({
+              id: `P${i + 1}`,
+              globalNum: gNum,
+              area: "perc",
+              areaName: "03 지각능력",
+              stem: `다음 입체 도형은 크기가 같은 정육면체 블록을 빈틈없이 쌓아 만든 것이다. 보이지 않는 뒷부분의 블록을 포함하여 사용된 정육면체는 모두 몇 개인가?`,
+              passage: null,
+              visual: { type: "isoBlocks", grid: g },
+              options: opts.map((n) => `${n}개`),
+              answer: ansIdx,
+              exp: `각 기둥별 높이를 행 단위로 합산하면 (${g.map((row) => row.join("+")).join(") + (")}) = 총 ${totalCubes}개입니다.`
+            });
+          }
+        }
+
+        return list;
+      }
+
+      const ALL_QUESTIONS = buildAllQuestions();
       const QUESTION_MAP = Object.fromEntries(ALL_QUESTIONS.map((q) => [q.id, q]));
 
       /* ===========================================================
@@ -578,22 +1907,24 @@
       function loadAppStore() {
         let store = {
           currentStudentKey: null,
-          allowSelfRegister: true, // 관리자가 제어 가능 (기본: 학생 직접 등록 허용)
-          students: {},  // key: `${studentId}__${name}` -> { studentId, name, createdAt }
-          notebooks: {}, // key -> { qId: { qId, lastUserChoice, memo, mastered, updatedAt } }
-          sessions: {},  // key -> 진행 중인 시험 세션 스냅샷
-          records: []    // 전체 학생 성적 이력 배열
+          allowSelfRegister: true,
+          students: {},
+          notebooks: {},
+          sessions: {},
+          records: []
         };
         try {
           const raw = localStorage.getItem(APP_DATA_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            store = Object.assign(store, parsed);
+            if (parsed && typeof parsed === "object") {
+              store = Object.assign(store, parsed);
+            }
           } else {
             const legacyRaw = localStorage.getItem(LEGACY_NB_KEY);
             if (legacyRaw) {
               const legacyNb = JSON.parse(legacyRaw);
-              if (legacyNb && Object.keys(legacyNb).length > 0) {
+              if (legacyNb && typeof legacyNb === "object" && Object.keys(legacyNb).length > 0) {
                 const defKey = "00000__기본학생";
                 store.currentStudentKey = defKey;
                 store.students[defKey] = { studentId: "00000", name: "기본학생", createdAt: Date.now() };
@@ -619,7 +1950,9 @@
 
       function getActiveNotebook() {
         const key = appStore.currentStudentKey || "__guest__";
-        if (!appStore.notebooks[key]) appStore.notebooks[key] = {};
+        if (!appStore.notebooks[key] || typeof appStore.notebooks[key] !== "object") {
+          appStore.notebooks[key] = {};
+        }
         return appStore.notebooks[key];
       }
 
@@ -763,18 +2096,18 @@
       }
 
       /* ===========================================================
-         4. 앱 실행 상태 관리
+         4. 앱 실행 상태 관리 & 유틸리티
          =========================================================== */
-      let selectedMode = "exam"; // "exam" | "practice" | "nb-quiz"
-      let practiceScope = "all"; // "all" | "math" | "logic" | "perc"
+      let startScreenMode = "exam"; // 시작 화면 선택값 ("exam" | "practice")
+      let selectedMode = "exam";    // 현재 세션 모드 ("exam" | "practice" | "nb-quiz")
+      let practiceScope = "all";
       let practiceInstant = true;
 
       let activeQuestions = [];
       let currentIdx = 0;
       let userAnswers = [];
 
-      // 실전 모의고사 교시 상태
-      let currentPeriod = 0; // 0: 수리, 1: 추리, 2: 지각
+      let currentPeriod = 0;
       let lockedPeriods = [false, false, false];
       let periodRemainSec = [15 * 60, 20 * 60, 10 * 60];
       let periodSpentSec = [0, 0, 0];
@@ -782,12 +2115,9 @@
       let sessionStartMs = 0;
       let totalElapsedSec = 0;
 
-      // 화면 추적
       let currentScreenId = "start-screen";
       let prevScreenBeforeNb = "start-screen";
       let prevScreenBeforeAdmin = "start-screen";
-
-      const $ = (id) => document.getElementById(id);
 
       function formatDateTime(ts) {
         const d = new Date(ts);
@@ -797,6 +2127,13 @@
         const hh = String(d.getHours()).padStart(2, "0");
         const mi = String(d.getMinutes()).padStart(2, "0");
         return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, sec);
+        const m = String(Math.floor(s / 60)).padStart(2, "0");
+        const r = String(s % 60).padStart(2, "0");
+        return `${m}:${r}`;
       }
 
       function showToast(msg) {
@@ -841,12 +2178,37 @@
           subEl.textContent = "학생 명단 · 성적 통계 · 응시 정책 관리";
         }
       }
-<!-- ... existing code ... -->
+
+      /* ===========================================================
+         5. 시작 화면 이벤트 바인딩
+         =========================================================== */
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          startScreenMode = btn.dataset.mode;
+          $("practice-options").classList.toggle("hidden", startScreenMode !== "practice");
+        });
+      });
+
+      document.querySelectorAll(".chip[data-scope]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".chip[data-scope]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          practiceScope = chip.dataset.scope;
+        });
+      });
+
+      $("practice-instant-toggle").addEventListener("change", (e) => {
+        practiceInstant = e.target.checked;
+      });
+
       $("btn-start").addEventListener("click", () => {
         const beginFn = () => {
-          if (selectedMode === "exam") {
+          if (startScreenMode === "exam") {
             startSession(ALL_QUESTIONS.slice(), "exam");
           } else {
+            practiceInstant = $("practice-instant-toggle").checked;
             const filtered = practiceScope === "all"
               ? ALL_QUESTIONS.slice()
               : ALL_QUESTIONS.filter((q) => q.area === practiceScope);
@@ -935,11 +2297,10 @@
           updateExamTimerUI();
 
           timerId = setInterval(() => {
-            if (currentScreenId !== "quiz-screen") return; // 오답노트 열람 중에는 일시정지
+            if (currentScreenId !== "quiz-screen") return;
             periodRemainSec[currentPeriod]--;
             periodSpentSec[currentPeriod]++;
             updateExamTimerUI();
-
             if (periodRemainSec[currentPeriod] <= 0) {
               advanceExamPeriod(true);
             }
@@ -954,7 +2315,124 @@
         saveCurrentSessionSnapshot();
         renderCurrentQuestion();
       }
-<!-- ... existing code ... -->
+
+      function updateExamTimerUI() {
+        const rem = periodRemainSec[currentPeriod];
+        $("timer-text").textContent = formatMMSS(rem);
+        const pill = $("timer-pill");
+        pill.classList.remove("warn", "danger");
+        if (rem <= 60) pill.classList.add("danger");
+        else if (rem <= 180) pill.classList.add("warn");
+
+        PERIODS.forEach((p, idx) => {
+          const tab = document.querySelector(`.exam-tab[data-period="${idx}"]`);
+          const stEl = $(`tab-status-${idx}`);
+          tab.classList.toggle("active", idx === currentPeriod);
+          tab.classList.toggle("locked", lockedPeriods[idx]);
+          if (lockedPeriods[idx]) stEl.textContent = "마감됨";
+          else if (idx === currentPeriod) stEl.textContent = formatMMSS(periodRemainSec[idx]);
+          else stEl.textContent = "대기";
+        });
+
+        $("btn-next-period").textContent = currentPeriod < 2 ? `${currentPeriod + 1}교시 마감 →` : "시험 종료·채점";
+      }
+
+      function advanceExamPeriod(isTimeout = false) {
+        lockedPeriods[currentPeriod] = true;
+        if (currentPeriod < 2) {
+          const prevLabel = PERIODS[currentPeriod].label;
+          currentPeriod++;
+          currentIdx = PERIODS[currentPeriod].start;
+          updateExamTimerUI();
+          saveCurrentSessionSnapshot();
+          renderCurrentQuestion();
+          showToast(isTimeout ? `⏰ ${prevLabel} 종료! ${PERIODS[currentPeriod].label} 시작` : `${PERIODS[currentPeriod].label}로 이동했습니다.`);
+        } else {
+          showToast(isTimeout ? "⏰ 3교시 지각능력 시간이 종료되어 자동 채점합니다." : "모든 교시를 마치고 채점합니다.");
+          finishAndGrade();
+        }
+      }
+
+      $("btn-next-period").addEventListener("click", () => {
+        const p = PERIODS[currentPeriod];
+        const msg = currentPeriod < 2
+          ? `${p.label}을(를) 마감하고 ${PERIODS[currentPeriod + 1].label}(으)로 넘어갈까요?\n(마감된 교시는 다시 돌아갈 수 없습니다.)`
+          : `마지막 ${p.label}을(를) 마감하고 전체 답안을 채점할까요?`;
+        showConfirm("교시 마감 확인", msg, () => advanceExamPeriod(false));
+      });
+
+      document.querySelectorAll(".exam-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          if (selectedMode !== "exam") return;
+          const pIdx = Number(tab.dataset.period);
+          if (lockedPeriods[pIdx]) {
+            showToast("이미 마감된 교시입니다.");
+            return;
+          }
+          if (pIdx !== currentPeriod) {
+            showToast("현재 진행 중인 교시 마감 후 다음 교시로 이동할 수 있습니다.");
+            return;
+          }
+          currentIdx = PERIODS[pIdx].start;
+          renderCurrentQuestion();
+        });
+      });
+
+      /* ===========================================================
+         7. 문항 렌더링 & 답안 선택
+         =========================================================== */
+      function renderCurrentQuestion() {
+        const q = activeQuestions[currentIdx];
+        if (!q) return;
+
+        updateHeaderStatus();
+        const pct = Math.round(((currentIdx + 1) / activeQuestions.length) * 100);
+        $("quiz-progress-fill").style.width = `${pct}%`;
+
+        $("q-area-badge").textContent = q.areaName;
+        $("q-num-badge").textContent = `${q.globalNum}번 (${currentIdx + 1}/${activeQuestions.length})`;
+
+        const isSaved = Boolean(notebookMap[q.id]);
+        $("btn-q-bookmark").textContent = isSaved ? "📌 오답노트 저장됨" : "📌 오답노트 담기";
+
+        $("q-stem").textContent = q.stem;
+
+        if (q.passage) {
+          $("q-passage").textContent = q.passage;
+          $("q-passage").classList.remove("hidden");
+        } else {
+          $("q-passage").classList.add("hidden");
+        }
+
+        const visHtml = renderQuestionVisual(q);
+        if (visHtml) {
+          $("q-visual").innerHTML = visHtml;
+          $("q-visual").classList.remove("hidden");
+        } else {
+          $("q-visual").classList.add("hidden");
+        }
+
+        const picked = userAnswers[currentIdx];
+        const showImmediate = (selectedMode === "practice" && practiceInstant && picked !== null) ||
+                              (selectedMode === "nb-quiz" && picked !== null);
+
+        const optWrap = $("q-options");
+        optWrap.innerHTML = "";
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          if (picked === idx) btn.classList.add("selected");
+          if (showImmediate) {
+            if (idx === q.answer) btn.classList.add("opt-correct");
+            else if (picked === idx && idx !== q.answer) btn.classList.add("opt-wrong");
+          }
+
+          const innerContent = q.optionHtmls && q.optionHtmls[idx]
+            ? `<div style="display:flex;align-items:center;gap:12px;width:100%;">${q.optionHtmls[idx]}<span style="font-size:13.5px;color:var(--text-sub);">${optText}</span></div>`
+            : `<span>${optText}</span>`;
+
+          btn.innerHTML = `<span class="opt-circle">${CIRCLES[idx]}</span>${innerContent}`;
           btn.addEventListener("click", () => {
             userAnswers[currentIdx] = idx;
             saveCurrentSessionSnapshot();
@@ -965,9 +2443,166 @@
           });
           optWrap.appendChild(btn);
         });
-<!-- ... existing code ... -->
+
+        const fbBox = $("feedback-box");
+        if (showImmediate) {
+          const isRight = picked === q.answer;
+          fbBox.className = `feedback-box ${isRight ? "correct" : "wrong"}`;
+          $("fb-title").textContent = isRight
+            ? `⭕ 정답입니다! (${CIRCLES[q.answer]})`
+            : `❌ 오답입니다. 정답은 ${CIRCLES[q.answer]}입니다.`;
+          $("fb-exp").textContent = q.exp;
+          fbBox.classList.remove("hidden");
+        } else {
+          fbBox.classList.add("hidden");
+        }
+
+        // 이전/다음 버튼 범위 제어 (실전 모의고사는 현재 교시 내에서만 이동)
+        let minIdx = 0;
+        let maxIdx = activeQuestions.length - 1;
+        if (selectedMode === "exam") {
+          minIdx = PERIODS[currentPeriod].start;
+          maxIdx = PERIODS[currentPeriod].end;
+        }
+        $("btn-prev").disabled = currentIdx <= minIdx;
+        $("btn-next").disabled = currentIdx >= maxIdx;
+      }
+
+      $("btn-q-bookmark").addEventListener("click", () => {
+        const q = activeQuestions[currentIdx];
+        if (!q) return;
+        toggleNotebookItem(q.id, userAnswers[currentIdx]);
+        renderCurrentQuestion();
+      });
+
+      $("btn-prev").addEventListener("click", () => {
+        const minIdx = selectedMode === "exam" ? PERIODS[currentPeriod].start : 0;
+        if (currentIdx > minIdx) {
+          currentIdx--;
+          saveCurrentSessionSnapshot();
+          renderCurrentQuestion();
+        }
+      });
+
+      $("btn-next").addEventListener("click", () => {
+        const maxIdx = selectedMode === "exam" ? PERIODS[currentPeriod].end : activeQuestions.length - 1;
+        if (currentIdx < maxIdx) {
+          currentIdx++;
+          saveCurrentSessionSnapshot();
+          renderCurrentQuestion();
+        }
+      });
+
+      /* ===========================================================
+         8. OMR 바텀시트 & 채점 전 확인 모달
+         =========================================================== */
+      function openOmrSheet() {
+        const answered = userAnswers.filter((v) => v !== null).length;
+        $("omr-summary-text").textContent = `전체 ${activeQuestions.length}문항 중 ${answered}문항 풀이 완료 (미풀이 ${activeQuestions.length - answered}문항)`;
+
+        const wrap = $("omr-grid-wrap");
+        wrap.innerHTML = "";
+
+        if (selectedMode === "exam") {
+          PERIODS.forEach((p, pIdx) => {
+            const box = document.createElement("div");
+            const stateTxt = lockedPeriods[pIdx] ? "🔒 마감됨" : (pIdx === currentPeriod ? "▶ 진행중" : "⏳ 대기");
+            box.innerHTML = `<div style="font-size:13px;font-weight:900;margin-bottom:6px;color:var(--text);">${p.label} (${stateTxt})</div>`;
+            const grid = document.createElement("div");
+            grid.className = "omr-grid";
+            for (let idx = p.start; idx <= p.end; idx++) {
+              const cell = document.createElement("button");
+              cell.type = "button";
+              cell.className = "omr-cell";
+              if (userAnswers[idx] !== null) cell.classList.add("answered");
+              if (idx === currentIdx) cell.classList.add("current");
+              if (pIdx !== currentPeriod) cell.classList.add("locked");
+              cell.textContent = userAnswers[idx] !== null ? `${idx + 1}${CIRCLES[userAnswers[idx]]}` : `${idx + 1}`;
+              cell.addEventListener("click", () => {
+                if (pIdx !== currentPeriod) {
+                  showToast("현재 진행 중인 교시의 문항만 이동할 수 있습니다.");
+                  return;
+                }
+                currentIdx = idx;
+                $("omr-modal").classList.add("hidden");
+                renderCurrentQuestion();
+              });
+              grid.appendChild(cell);
+            }
+            box.appendChild(grid);
+            wrap.appendChild(box);
+          });
+        } else {
+          const grid = document.createElement("div");
+          grid.className = "omr-grid";
+          activeQuestions.forEach((q, idx) => {
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "omr-cell";
+            if (userAnswers[idx] !== null) cell.classList.add("answered");
+            if (idx === currentIdx) cell.classList.add("current");
+            cell.textContent = userAnswers[idx] !== null ? `${q.globalNum}${CIRCLES[userAnswers[idx]]}` : `${q.globalNum}`;
+            cell.addEventListener("click", () => {
+              currentIdx = idx;
+              $("omr-modal").classList.add("hidden");
+              renderCurrentQuestion();
+            });
+            grid.appendChild(cell);
+          });
+          wrap.appendChild(grid);
+        }
+
+        $("omr-modal").classList.remove("hidden");
+      }
+
+      $("btn-open-omr").addEventListener("click", openOmrSheet);
+      $("btn-dock-omr").addEventListener("click", openOmrSheet);
+      $("btn-close-omr").addEventListener("click", () => $("omr-modal").classList.add("hidden"));
+      $("omr-modal").addEventListener("click", (e) => {
+        if (e.target === $("omr-modal")) $("omr-modal").classList.add("hidden");
+      });
+
+      // 채점하기 버튼 클릭 -> 푼/안 푼 개수 안내 모달
+      $("btn-grade-now").addEventListener("click", () => {
+        const total = activeQuestions.length;
+        const answered = userAnswers.filter((v) => v !== null).length;
+        const unans = total - answered;
+        $("gc-summary").textContent =
+          `총 문항 수: ${total}문항\n` +
+          `• 풀이 완료: ${answered}문항\n` +
+          `• 풀지 못한 문제: ${unans}문항\n\n` +
+          (unans > 0 ? "아직 풀지 않은 문제가 있습니다. 그래도 채점할까요?" : "모든 문항을 풀었습니다! 채점 결과를 확인할까요?");
+        $("btn-gc-jump").classList.toggle("hidden", unans === 0);
+        $("grade-confirm-modal").classList.remove("hidden");
+      });
+
+      $("btn-gc-cancel").addEventListener("click", () => $("grade-confirm-modal").classList.add("hidden"));
+      $("btn-gc-confirm").addEventListener("click", () => {
+        $("grade-confirm-modal").classList.add("hidden");
+        finishAndGrade();
+      });
+      $("btn-gc-jump").addEventListener("click", () => {
+        $("grade-confirm-modal").classList.add("hidden");
+        const startRange = selectedMode === "exam" ? PERIODS[currentPeriod].start : 0;
+        const endRange = selectedMode === "exam" ? PERIODS[currentPeriod].end : activeQuestions.length - 1;
+        let found = -1;
+        for (let i = startRange; i <= endRange; i++) {
+          if (userAnswers[i] === null) { found = i; break; }
+        }
+        if (found !== -1) {
+          currentIdx = found;
+          renderCurrentQuestion();
+          showToast(`${activeQuestions[found].globalNum}번(미풀이) 문항으로 이동했습니다.`);
+        } else {
+          showToast("현재 교시 내 미풀이 문항이 없습니다.");
+        }
+      });
+
+      /* ===========================================================
+         9. 일괄 채점 & 결과 대시보드 렌더링
+         =========================================================== */
       let resultFilter = "all";
-      let lastGradedItems = []; // { q, userChoice, status: 'correct'|'wrong'|'unanswered' }
+      let lastGradedItems = [];
       let lastReportText = "";
 
       function finishAndGrade() {
@@ -1026,6 +2661,33 @@
         $("m-wrong-val").textContent = `${wrongCnt}개`;
         $("m-unans-val").textContent = `${unansCnt}개`;
 
+        // 영역별 3색 스택 막대그래프 렌더링
+        const barsWrap = $("area-bars-wrap");
+        barsWrap.innerHTML = "";
+        Object.values(areaStats).forEach((as) => {
+          if (as.total === 0) return;
+          const pC = (as.c / as.total) * 100;
+          const pW = (as.w / as.total) * 100;
+          const pU = (as.u / as.total) * 100;
+          const timeNote = selectedMode === "exam"
+            ? ` · 소요 ${formatMMSS(periodSpentSec[as.pIdx])}/${formatMMSS(PERIODS[as.pIdx].limitSec)}`
+            : "";
+          const div = document.createElement("div");
+          div.className = "area-bar-item";
+          div.innerHTML = `
+            <div class="area-bar-head">
+              <span>${as.name}${timeNote}</span>
+              <span>정답 ${as.c} / 오답 ${as.w} / 미풀 ${as.u} (총 ${as.total})</span>
+            </div>
+            <div class="stacked-track">
+              <div class="seg-c" style="width:${pC}%"></div>
+              <div class="seg-w" style="width:${pW}%"></div>
+              <div class="seg-u" style="width:${pU}%"></div>
+            </div>
+          `;
+          barsWrap.appendChild(div);
+        });
+
         const recordObj = {
           id: `REC_${Date.now()}`,
           studentKey: appStore.currentStudentKey || `${studentId}__${studentName}`,
@@ -1051,8 +2713,67 @@
           `[GSAT제출] ${studentId} ${studentName} | ${modeLabel} | 총점: ${score100}점 ` +
           `(정답${correctCnt}/오답${wrongCnt}/미풀이${unansCnt}) | ` +
           `수리:${areaStats.math.c} 추리:${areaStats.logic.c} 지각:${areaStats.perc.c} | ${nowStr}`;
-<!-- ... existing code ... -->
-      // 원클릭 오답 + 미풀이 일괄 오답노트 생성
+
+        const needReviewCnt = wrongCnt + unansCnt;
+        $("btn-bulk-notebook").disabled = needReviewCnt === 0;
+        $("btn-bulk-notebook").textContent = needReviewCnt > 0
+          ? `📌 틀린 문제 + 풀지 못한 문제(${needReviewCnt}문항) 오답노트 만들기`
+          : "🎉 만점입니다! 오답·미풀이 문항이 없습니다";
+        $("btn-retry-wrong").disabled = needReviewCnt === 0;
+
+        resultFilter = "all";
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+        renderReviewList();
+        showScreen("result-screen");
+      }
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          resultFilter = btn.dataset.filter;
+          renderReviewList();
+        });
+      });
+
+      function renderReviewList() {
+        const listEl = $("review-list");
+        listEl.innerHTML = "";
+        const filtered = lastGradedItems.filter((it) => resultFilter === "all" || it.status === resultFilter);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-weight:700;">해당 조건에 맞는 문항이 없습니다.</div>`;
+          return;
+        }
+
+        filtered.forEach(({ q, userChoice, status }) => {
+          const stClass = status === "correct" ? "c" : (status === "wrong" ? "w" : "u");
+          const stText = status === "correct"
+            ? "🟢 정답"
+            : (status === "wrong" ? `🔴 오답 (내 답: ${CIRCLES[userChoice]})` : "⚪ 풀지 못함");
+          const inNb = Boolean(notebookMap[q.id]);
+
+          const card = document.createElement("div");
+          card.className = `review-card ${stClass}`;
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:900;">${q.globalNum}번 · ${q.areaName} · ${stText}</span>
+              <button type="button" class="btn ${inNb ? "btn-primary" : "btn-secondary"} btn-sm btn-toggle-nb">
+                ${inNb ? "📌 저장됨" : "+ 오답노트"}
+              </button>
+            </div>
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:6px;white-space:pre-line;">${q.stem}</div>
+            <div style="font-size:13.5px;color:var(--correct);font-weight:800;margin-bottom:4px;">정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</div>
+            <div style="font-size:13px;color:var(--text-sub);background:#F8FAFC;padding:9px 11px;border-radius:9px;">${q.exp}</div>
+          `;
+          card.querySelector(".btn-toggle-nb").addEventListener("click", () => {
+            toggleNotebookItem(q.id, userChoice);
+            renderReviewList();
+          });
+          listEl.appendChild(card);
+        });
+      }
+
       $("btn-bulk-notebook").addEventListener("click", () => {
         const targets = lastGradedItems.filter((it) => it.status !== "correct");
         if (targets.length === 0) return;
@@ -1062,7 +2783,6 @@
         openNotebookScreen();
       });
 
-      // 선생님 제출용 성적 텍스트 클립보드 복사 (iFrame 호환 execCommand 우선 사용)
       $("btn-copy-report").addEventListener("click", () => {
         if (!lastReportText) return;
         const ta = document.createElement("textarea");
@@ -1072,9 +2792,7 @@
         document.body.appendChild(ta);
         ta.select();
         let ok = false;
-        try {
-          ok = document.execCommand("copy");
-        } catch (e) {}
+        try { ok = document.execCommand("copy"); } catch (e) {}
         document.body.removeChild(ta);
         if (ok) {
           showToast("📋 제출용 성적 리포트가 복사되었습니다! 카톡에 붙여넣으세요.");
@@ -1085,8 +2803,45 @@
         }
       });
 
-      // 틀린 문제만 다시 풀기
-<!-- ... existing code ... -->
+      $("btn-retry-wrong").addEventListener("click", () => {
+        const targets = lastGradedItems.filter((it) => it.status !== "correct").map((it) => it.q);
+        if (targets.length === 0) return;
+        startSession(targets, "nb-quiz");
+        showToast(`🔄 틀린·미풀이 ${targets.length}문항 재응시를 시작합니다!`);
+      });
+
+      $("btn-go-home").addEventListener("click", () => {
+        checkSavedSessionBanner();
+        showScreen("start-screen");
+      });
+
+      /* ===========================================================
+         10. 나만의 오답노트 화면
+         =========================================================== */
+      let nbFilter = "all";
+
+      function openNotebookScreen() {
+        if (currentScreenId !== "notebook-screen") {
+          prevScreenBeforeNb = currentScreenId;
+        }
+        renderNotebookList();
+        showScreen("notebook-screen");
+      }
+
+      $("btn-open-notebook").addEventListener("click", openNotebookScreen);
+      $("btn-nb-back").addEventListener("click", () => {
+        showScreen(prevScreenBeforeNb === "notebook-screen" ? "start-screen" : prevScreenBeforeNb);
+      });
+
+      document.querySelectorAll(".nb-filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".nb-filter-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          nbFilter = chip.dataset.nbfilter;
+          renderNotebookList();
+        });
+      });
+
       function renderNotebookList() {
         const st = getCurrentStudent();
         const ownerPrefix = st ? `[${st.studentId} ${st.name}] ` : "";
@@ -1096,7 +2851,100 @@
           .sort((a, b) => a.q.globalNum - b.q.globalNum);
 
         $("nb-count-desc").textContent = `${ownerPrefix}총 ${entries.length}문항 저장됨 · 이해 완료 ${entries.filter((e) => e.entry.mastered).length}문항`;
-<!-- ... existing code ... -->
+        $("btn-nb-quiz").disabled = entries.length === 0;
+        $("btn-nb-export-html").disabled = entries.length === 0;
+
+        const filtered = entries.filter(({ entry }) => {
+          if (nbFilter === "unmastered") return !entry.mastered;
+          if (nbFilter === "mastered") return entry.mastered;
+          return true;
+        });
+
+        const listEl = $("nb-list");
+        listEl.innerHTML = "";
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="card" style="text-align:center;padding:28px 16px;color:var(--text-muted);font-weight:700;">저장된 오답노트 문항이 없습니다.<br/>문제 풀이 중 [📌 오답노트 담기] 또는 채점 후 일괄 저장을 이용해 보세요!</div>`;
+          return;
+        }
+
+        filtered.forEach(({ entry, q }) => {
+          const card = document.createElement("article");
+          card.className = "nb-card" + (entry.mastered ? " mastered" : "");
+          const myChoiceTxt = entry.lastUserChoice !== null && entry.lastUserChoice !== undefined
+            ? `${CIRCLES[entry.lastUserChoice]} ${q.options[entry.lastUserChoice]}`
+            : "미선택";
+          const visHtml = renderQuestionVisual(q);
+          const optSvgHtml = q.optionHtmls
+            ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;">${q.optionHtmls.map((h, idx) => `<div style="text-align:center;">${h}<div style="font-size:11.5px;font-weight:800;margin-top:2px;">${CIRCLES[idx]}</div></div>`).join("")}</div>`
+            : "";
+
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+              <span class="badge badge-orig">${q.globalNum}번 · ${q.areaName}</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn ${entry.mastered ? "btn-success" : "btn-secondary"} btn-sm btn-nb-master">
+                  ${entry.mastered ? "✅ 이해 완료" : "⬜ 복습 중"}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm btn-nb-del">삭제</button>
+              </div>
+            </div>
+            <div style="font-size:15.5px;font-weight:800;margin-bottom:8px;white-space:pre-line;">${q.stem}</div>
+            ${q.passage ? `<div class="q-passage">${q.passage}</div>` : ""}
+            ${visHtml ? `<div class="q-visual">${visHtml}</div>` : ""}
+            ${optSvgHtml}
+            <div style="font-size:13.5px;margin-bottom:4px;color:var(--wrong);font-weight:800;">내 선택: ${myChoiceTxt}</div>
+            <div style="font-size:13.5px;margin-bottom:8px;color:var(--correct);font-weight:800;">정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</div>
+            <div style="font-size:13.5px;color:var(--text-sub);background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1px solid var(--border);">${q.exp}</div>
+            <textarea class="nb-memo-input" placeholder="✏️ 나만의 실수 메모를 입력하세요 (자동 저장)...">${entry.memo || ""}</textarea>
+          `;
+
+          card.querySelector(".btn-nb-master").addEventListener("click", () => {
+            entry.mastered = !entry.mastered;
+            saveNotebook();
+            renderNotebookList();
+          });
+          card.querySelector(".btn-nb-del").addEventListener("click", () => {
+            delete notebookMap[q.id];
+            saveNotebook();
+            renderNotebookList();
+            showToast("오답노트에서 삭제되었습니다.");
+          });
+          card.querySelector(".nb-memo-input").addEventListener("input", (e) => {
+            entry.memo = e.target.value;
+            saveNotebook();
+          });
+          listEl.appendChild(card);
+        });
+      }
+
+      $("btn-nb-quiz").addEventListener("click", () => {
+        const qs = Object.values(notebookMap)
+          .map((e) => QUESTION_MAP[e.qId])
+          .filter(Boolean)
+          .sort((a, b) => a.globalNum - b.globalNum);
+        if (qs.length === 0) return;
+        startSession(qs, "nb-quiz");
+        showToast(`🔥 오답노트 ${qs.length}문항 복습 퀴즈를 시작합니다!`);
+      });
+
+      $("btn-nb-export-html").addEventListener("click", () => {
+        const entries = Object.values(notebookMap)
+          .map((entry) => ({ entry, q: QUESTION_MAP[entry.qId] }))
+          .filter((item) => Boolean(item.q))
+          .sort((a, b) => a.q.globalNum - b.q.globalNum);
+        if (entries.length === 0) return;
+
+        const cardsHtml = entries.map(({ entry, q }) => `
+          <div style="border:1px solid #CBD5E1;border-radius:12px;padding:16px;margin-bottom:14px;background:#fff;">
+            <div style="font-weight:800;color:#1D4ED8;margin-bottom:6px;">${q.globalNum}번 · ${q.areaName} ${entry.mastered ? "[이해완료]" : "[복습필요]"}</div>
+            <div style="font-weight:700;margin-bottom:8px;white-space:pre-line;">${q.stem}</div>
+            ${q.passage ? `<pre style="white-space:pre-wrap;background:#F8FAFC;padding:10px;border-radius:8px;font-family:inherit;">${q.passage}</pre>` : ""}
+            <div style="color:#16A34A;font-weight:800;margin-top:6px;">정답: ${CIRCLES[q.answer]} ${q.options[q.answer]}</div>
+            <div style="margin-top:6px;color:#334155;">해설: ${q.exp}</div>
+            ${entry.memo ? `<div style="margin-top:8px;padding:8px;background:#FEF3C7;border-radius:8px;">📝 내 메모: ${entry.memo}</div>` : ""}
+          </div>
+        `).join("");
+
         const st = getCurrentStudent();
         const studentLabel = st ? `${st.studentId}_${st.name}` : "학생";
         const studentTitle = st ? ` (${st.studentId} ${st.name})` : "";
@@ -1199,7 +3047,6 @@
         }
       });
 
-      // 학생 본인 성적 이력 모달
       $("btn-open-my-records").addEventListener("click", () => {
         const st = getCurrentStudent();
         if (!st) {
@@ -1301,7 +3148,6 @@
         showScreen("start-screen");
       });
 
-      // 학생 직접 등록 허용 토글
       function syncSelfRegToggleUI() {
         const allow = appStore.allowSelfRegister !== false;
         const btn = $("btn-toggle-self-reg");
@@ -1319,7 +3165,6 @@
         showToast(appStore.allowSelfRegister ? "학생 직접 신규 등록을 허용했습니다." : "등록된 명단만 응시 가능하도록 변경했습니다.");
       });
 
-      // 관리자 개별 학생 등록
       $("btn-adm-add-student").addEventListener("click", () => {
         const sid = $("adm-new-id").value.trim();
         const sname = $("adm-new-name").value.trim();
@@ -1341,7 +3186,6 @@
         showToast(`✅ [${sid} ${sname}] 학생이 명단에 등록되었습니다.`);
       });
 
-      // 출석부 여러 명 일괄 등록
       $("btn-toggle-bulk-reg").addEventListener("click", () => {
         $("adm-bulk-reg-box").classList.toggle("hidden");
       });
@@ -1376,7 +3220,6 @@
         }
       });
 
-      // 관리자 대시보드 전체 렌더링
       function renderAdminDashboard() {
         syncSelfRegToggleUI();
 
@@ -1491,7 +3334,6 @@
           });
         }
 
-        // 전체 성적 테이블 렌더링
         const tbody = $("adm-records-tbody");
         tbody.innerHTML = "";
         if (appStore.records.length === 0) {
@@ -1516,7 +3358,6 @@
       $("adm-search-input").addEventListener("input", renderAdminDashboard);
       $("adm-student-sort").addEventListener("change", renderAdminDashboard);
 
-      // 개별 학생 상세 관리 & 학번/이름 수정 모달
       let editingStudentKey = null;
 
       function openStudentDetailModal(key) {
@@ -1602,7 +3443,6 @@
         showToast("✅ 학생 정보가 수정되었습니다.");
       });
 
-      // 카톡/클래스룸 제출결과 일괄 파싱
       $("btn-adm-toggle-paste").addEventListener("click", () => $("adm-paste-box").classList.toggle("hidden"));
 
       $("btn-adm-parse-run").addEventListener("click", () => {
@@ -1649,7 +3489,6 @@
         }
       });
 
-      // 엑셀(CSV) 다운로드
       $("btn-adm-export-csv").addEventListener("click", () => {
         if (appStore.records.length === 0) {
           showToast("다운로드할 성적 기록이 없습니다.");
@@ -1674,7 +3513,6 @@
         showToast("📥 성적 엑셀(CSV) 파일이 다운로드되었습니다!");
       });
 
-      // 전체 데이터 JSON 백업 및 복원
       $("btn-adm-backup-json").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(appStore, null, 2)], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
@@ -1725,7 +3563,7 @@
       });
 
       /* ===========================================================
-         13. 공통 확인 다이얼로그 & 홈 이동
+         13. 공통 확인 다이얼로그 & 홈 이동 & 초기화
          =========================================================== */
       let confirmOkFn = null;
       function showConfirm(title, msg, onOk) {
@@ -1754,7 +3592,6 @@
         }
       });
 
-      // 초기 학생 및 배지 동기화
       notebookMap = getActiveNotebook();
       syncStudentUI();
     })();
